@@ -1,0 +1,93 @@
+[project]
+name = "conquest-lsp"
+version = "0.3.0"
+authors = [{ name = "Chung", email = "dev.chpxu@outlook.com" }]
+description = "LSP and syntax highlighter for the linear scaling DFT program, CONQUEST."
+readme = "README.md"
+requires-python = ">=3.10"
+[project.urls]
+Homepage = "https://github.com/chpxu/conquest.nvim"
+Issues = "https://github.com/chpxu/conquest.nvim/issues"
+
+[tool.basedpyright]
+extraPaths = ["."]
+include = ["server"]
+exclude = [
+  "**/node_modules",
+  "**/__pycache__",
+  "**/.direnv",
+  "**/.github",
+  "**/*_cache",
+]
+reportUnusedCallResult = false
+reportMissingImports = "warning"
+reportPrivateImportUsage = false
+reportMissingTypeStubs = false
+reportMissingModuleSource = false
+reportAny = false
+reportExplicitAny = false
+pythonVersion = "3.10"
+pythonPlatform = "Linux"
+
+executionEnvironments = [
+  { root = "tests", reportPrivateUsage = false },
+]
+
+[tool.mypy]
+strict = true
+disallow_any_generics = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_return_any = true
+warn_unused_ignores = false
+untyped_calls_exclude = ["ase"]
+
+[[tool.mypy.overrides]]
+disable_error_code = [
+  # "abstract",
+  # "arg-type",
+  # "assignment",
+  # "attr-defined",
+  # "call-arg",
+  "import-not-found",
+  # "index",
+  # "list-item",
+  # "misc",
+  # "name-defined",
+  # "no-redef",
+  # "operator",
+  # "override",
+  # "return-value",
+  # "return",
+  # "syntax",
+  "unused-ignore",
+  "ignore-without-code",
+  # "union-attr",
+  # "var-annotated",
+]
+module = ["nest_asyncio.*", "requests.*"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310' 'py311', 'py312', 'py313', 'py314']
+force-exclude = '''
+(
+   ^/.*_pb2\.py$
+  | .*_pb2.py
+  | .nix*
+  | _nix*
+  | conquest2a/elements\.txt$
+)
+'''
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+packages = ["conquest-lsp"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["conquest-lsp"]
