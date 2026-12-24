@@ -1,0 +1,203 @@
+{
+  "_help": [
+    "Hand-written entries. They are merged over tags.json, field by field, and are never overwritten by the generator.",
+    "To add a tag, copy a line under 'tags' and set: type (boolean, integer, real, string, block, presence), default, options, doc.",
+    "String options are compared without case unless case_sensitive is true. 'path': true makes completion offer file names.",
+    "Blocks may list 'columns' (name, type, doc; optional: true, repeat: true) and the settings that decide how many rows are needed."
+  ],
+  "tags": {
+    "IO.FractionalCoordinates": {
+      "type": "boolean",
+      "default": "T",
+      "doc": "Accepted here for now because many example inputs use it, but CONQUEST does not read it. The tag that takes effect is `IO.FractionalAtomicCoords`."
+    },
+    "IO.FractionalAtomicCoords": {
+      "doc": "Specifies whether the coordinate file holds fractional (T) or absolute Cartesian (F) positions."
+    },
+    "General.DistanceUnits": {
+      "options": ["a0", "bohr", "Ang"],
+      "pattern": "a0.*|bo.*|a.*",
+      "doc": "Units for distance: Bohr (a0/bohr) or Ångströms (Ang). This also sets the units in which the coordinate file is read: lattice vectors, and Cartesian positions, are rescaled automatically."
+    },
+
+    "IO.Coordinates": { "path": true },
+    "IO.PdbTemplate": { "path": true },
+    "IO.PdbAltLoc": { "empty": true },
+    "General.PseudopotentialType": { "options": ["hamann", "siesta", "plato"] },
+    "General.BlockAssign": { "options": ["Hilbert", "Raster"] },
+    "AtomMove.TypeOfRun": { "pattern": "static|cg|sqnm|lbfgs|md|pulay" },
+    "MD.Ensemble": { "case_sensitive": true },
+    "MD.Barostat": { "case_sensitive": true },
+    "MD.CellConstraint": { "case_sensitive": true },
+    "XL.Integrator": { "options": ["velocityVerlet", "Verlet"], "case_sensitive": true },
+    "EXX.PoissonSolver": { "options": ["fftw", "isf"], "case_sensitive": true },
+    "MD.VariableTemperatureMethod": { "options": ["linear"] },
+    "EXX.Grid": { "options": ["coarse", "standard", "fine"] },
+    "EXX.Scheme": { "options": ["1", "2", "3"] },
+    "cDFT.Type": { "options": ["1", "2"] },
+    "Diag.SmearingType": { "options": ["0", "1"] },
+    "AtomMove.OptCellMethod": { "options": ["1", "2", "3"] },
+    "AtomMove.CGLineMin": { "options": ["safe", "backtrack", "adaptive"] },
+    "SC.SurfaceNormal": { "options": ["x", "y", "z"] },
+    "Diag.ELPASolver": { "options": ["ELPA1", "ELPA2"] },
+
+    "Process.Job": {
+      "options": ["coo", "cha", "ban", "ter", "dos", "pdos", "bst"],
+      "pattern": "pos.*|coo.*|chg.*|cha.*|den.*|ban.*|ter.*|th|stm.*|dos.*|pdo.*|pro.*|str.*|bst.*",
+      "doc": "Task for the post-processing utility: `coo` coordinate conversion, `cha` (or `chg`, `den`) charge density, `ban` band densities, `ter` Tersoff-Hamann STM, `dos` density of states, `pdos` projected density of states, `bst` band structure."
+    },
+    "Process.Coordinates": { "path": true, "doc": "Coordinate file to convert. Defaults to the value of `IO.Coordinates`." },
+    "Process.CoordFormat": { "options": ["xyz", "cell", "xsf"], "doc": "Output format for coordinate conversion." },
+    "Process.BandStrucAxis": { "options": ["n", "x", "y", "z", "a"], "doc": "x-axis of `BandStructure.dat`: `n` k-point index; `x`, `y` or `z` one direction in k-space; `a` all k-point coordinates." },
+    "Process.RotatePDOSAngle": { "options": ["deg", "rad"], "doc": "Units for the angles given in the pDOS rotation blocks." },
+    "Process.RotatePDOSMode": { "options": ["0", "1", "2", "3"], "doc": "Rotated pDOS mode: 0 axes for all atoms, 1 Euler angles, 2 local axes from neighbours, 3 rotation axis and angle." },
+
+    "ChemicalSpeciesLabel": {
+      "doc": "Lists every atomic species: index, mass and label. The coordinate file refers to species by index. Each label should have an ion file `label.ion`, and may have its own `%block label` holding `Atom.*` tags. When `General.PAOFromFiles` is T, each line also needs a fourth column giving the ion file name.",
+      "columns": [
+        { "name": "species", "type": "integer", "doc": "species index, used in the coordinate file" },
+        { "name": "mass", "type": "real", "doc": "atomic mass, only used for dynamics" },
+        { "name": "label", "type": "string", "doc": "species label; the ion file is label.ion" },
+        { "name": "file", "type": "string", "doc": "ion file name, read when General.PAOFromFiles is T", "optional": true }
+      ],
+      "required": true,
+      "rows": { "tag": "General.NumberOfSpecies", "exact": true }
+    },
+    "DFTplusU": {
+      "columns": [
+        { "name": "species", "type": "integer", "doc": "species index" },
+        { "name": "n", "type": "integer", "doc": "principal quantum number" },
+        { "name": "l", "type": "integer", "doc": "angular-momentum quantum number" },
+        { "name": "zeta", "type": "integer", "doc": "which zeta function to use" },
+        { "name": "U", "type": "real", "doc": "Hubbard U, in Hartree" }
+      ],
+      "required": true,
+      "used_when": [{ "DM.DFTplusU": "T" }]
+    },
+    "Diag.Kpoints": {
+      "columns": [
+        { "name": "x", "type": "real", "doc": "fractional k-point x" },
+        { "name": "y", "type": "real", "doc": "fractional k-point y" },
+        { "name": "z", "type": "real", "doc": "fractional k-point z" },
+        { "name": "weight", "type": "real", "doc": "k-point weight" }
+      ],
+      "used_when": [{ "Diag.MPMesh": "F", "Diag.KspaceLines": "F" }],
+      "rows": { "tag": "Diag.NumKpts" }
+    },
+    "Diag.KpointLines": {
+      "columns": [
+        { "name": "x", "type": "real", "doc": "fractional k-point x" },
+        { "name": "y", "type": "real", "doc": "fractional k-point y" },
+        { "name": "z", "type": "real", "doc": "fractional k-point z" }
+      ],
+      "required": true,
+      "used_when": [{ "Diag.MPMesh": "F", "Diag.KspaceLines": "T" }],
+      "rows": { "tag": "Diag.NumKptLines", "times": 2 }
+    },
+    "WaveFunctionsOut": {
+      "columns": [{ "name": "band", "type": "integer", "doc": "band number to output" }],
+      "required": true,
+      "used_when": [{ "IO.outputWF": "T" }],
+      "rows": { "tag": "IO.maxnoWF" }
+    },
+    "cDFT.AtomGroups": {
+      "columns": [
+        { "name": "group", "type": "integer", "doc": "group index" },
+        { "name": "atoms", "type": "integer", "doc": "number of atoms in the group" },
+        { "name": "target", "type": "real", "doc": "target charge" },
+        { "name": "label", "type": "string", "doc": "name of the block that lists the atom numbers" }
+      ],
+      "required": true,
+      "used_when": [{ "cDFT.Perform_cDFT": "T" }, { "DeltaSCF.LocalExcitation": "T" }],
+      "rows": { "tag": "cDFT.NumberAtomGroups" }
+    },
+    "MD.NHCMass": {
+      "columns": [{ "name": "mass", "type": "real", "doc": "heat-bath mass", "repeat": true }]
+    },
+    "MD.CellNHCMass": {
+      "columns": [{ "name": "mass", "type": "real", "doc": "heat-bath mass for the cell", "repeat": true }]
+    },
+    "RigidBondsGroups": {
+      "doc": "Groups of atoms with fixed bond lengths.",
+      "columns": [
+        { "name": "group", "type": "integer", "doc": "group index" },
+        { "name": "name", "type": "string", "doc": "group name" },
+        { "name": "atoms", "type": "integer", "doc": "number of atoms in the group; must be greater than one" },
+        { "name": "subgroups", "type": "integer", "doc": "number of subgroups" }
+      ],
+      "required": true,
+      "used_when": [{ "AtomMove.RigidBonds": "T" }],
+      "rows": { "tag": "RigidBonds.NumberOfGroups" }
+    },
+    "NeutralAtom.ProjectorNumbers": {
+      "doc": "Number of neutral-atom projectors for each l value, from l = 0 upwards.",
+      "columns": [
+        { "name": "l", "type": "integer", "doc": "angular momentum" },
+        { "name": "number", "type": "integer", "doc": "number of projectors" }
+      ],
+      "used_when": [{ "General.NeutralAtomProjector": "T" }],
+      "rows": { "tag": "General.NeutralAtomProjectorMaxL", "plus": 1 }
+    },
+    "LFDTrialVector": {
+      "doc": "Trial vectors for local filter diagonalisation, one line per support function.",
+      "columns": [
+        { "name": "species", "type": "integer", "doc": "species index" },
+        { "name": "sf", "type": "integer", "doc": "support function index" },
+        { "name": "npao", "type": "integer", "doc": "number of PAO coefficients that follow" },
+        { "name": "coefficient", "type": "real", "doc": "PAO coefficient", "repeat": true }
+      ],
+      "required": true,
+      "used_when": [{ "Multisite.LFD.ReadTVEC": "T" }]
+    },
+    "WaveFunctionsProcess": {
+      "doc": "Band numbers for the post-processing utility, `Process.noWF` of them.",
+      "columns": [{ "name": "band", "type": "integer", "doc": "band number to process" }],
+      "rows": { "tag": "Process.noWF" }
+    },
+    "pDOS_atoms": {
+      "doc": "Atoms for which the projected density of states is written, `Process.n_atoms_pDOS` of them.",
+      "columns": [{ "name": "atom", "type": "integer", "doc": "atom number" }],
+      "rows": { "tag": "Process.n_atoms_pDOS" }
+    },
+    "pDOSAxes": {
+      "doc": "New x, y and z axes for rotated pDOS (mode 0), one vector per line. They must be orthogonal and right-handed.",
+      "columns": [
+        { "name": "x", "type": "real", "doc": "x component" },
+        { "name": "y", "type": "real", "doc": "y component" },
+        { "name": "z", "type": "real", "doc": "z component" }
+      ],
+      "rows": { "count": 3 }
+    },
+    "pDOSEuler": {
+      "doc": "Euler angles for rotated pDOS (mode 1).",
+      "columns": [
+        { "name": "atom", "type": "integer", "doc": "atom number" },
+        { "name": "alpha", "type": "real", "doc": "last rotation, about z" },
+        { "name": "beta", "type": "real", "doc": "second rotation, about y" },
+        { "name": "gamma", "type": "real", "doc": "first rotation, about z" }
+      ],
+      "rows": { "tag": "Process.RotatePDOS.NumAtoms" }
+    },
+    "pDOSNeighbours": {
+      "doc": "Atoms and neighbours that define local axes for rotated pDOS (mode 2).",
+      "columns": [
+        { "name": "atom", "type": "integer", "doc": "atom to rotate" },
+        { "name": "geometry", "type": "integer", "doc": "0 square planar, 1 octahedral" },
+        { "name": "principal", "type": "integer", "doc": "-1 shortest bond, 0 longest bond, or a neighbouring atom number" },
+        { "name": "second", "type": "integer", "doc": "0 to choose automatically, or a neighbouring atom number" }
+      ],
+      "rows": { "tag": "Process.RotatePDOS.NumAtoms" }
+    },
+    "pDOSAxisAngle": {
+      "doc": "Rotation axis and angle for each atom, for rotated pDOS (mode 3).",
+      "columns": [
+        { "name": "atom", "type": "integer", "doc": "atom number" },
+        { "name": "x", "type": "real", "doc": "axis x" },
+        { "name": "y", "type": "real", "doc": "axis y" },
+        { "name": "z", "type": "real", "doc": "axis z" },
+        { "name": "angle", "type": "real", "doc": "rotation angle" }
+      ],
+      "rows": { "tag": "Process.RotatePDOS.NumAtoms" }
+    }
+  }
+}

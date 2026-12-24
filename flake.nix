@@ -20,7 +20,6 @@
       imports = [
         (import-tree.match ".*/default\\.nix" [
           ./nix/languages
-          ./nix/editors
         ])
 
         inputs.flake-parts.flakeModules.easyOverlay

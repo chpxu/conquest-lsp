@@ -1,0 +1,2604 @@
+{
+  "tags": {
+    "Atom.InvSRange": {
+      "type": "real",
+      "source": "docs",
+      "default": "support function range",
+      "doc": "Range of inverse S matrix (though actual matrix range is twice\nthis for consistency with S matrix range)."
+    },
+    "Atom.LFDRange": {
+      "type": "real",
+      "source": "docs",
+      "default": "value of `Atom.MultisiteRange`",
+      "doc": "Range for local filter diagonalisation (the Hamiltonian and\noverlap matrix elements from all atoms within this range will be\nincluded in the cluster diagonalisation)"
+    },
+    "Atom.Local": {
+      "type": "string",
+      "source": "source",
+      "length": 50
+    },
+    "Atom.MultisiteRange": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Range for multi-site support functions (the PAOs on all atoms\nwithin this range will be included in the support function)"
+    },
+    "Atom.NonLocal": {
+      "type": "string",
+      "source": "source",
+      "length": 50
+    },
+    "Atom.NonLocalFactor": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "This is an adjustment factor: the Hamiltonian range is (strictly)\n2 times (support function radius + non-local projector\nradius). However, generally without affecting the results, the\nHamiltonian range can be set to 2  times (support function\nradius + non_local_factortimes non-local projector radius). If you\nhave non_local_factor = 1.0 then you get the full range, if 0.0\nthen the same range as the S matrix."
+    },
+    "Atom.NumberOfSupports": {
+      "type": "integer",
+      "source": "docs",
+      "default": "number of PAOs read from ion file",
+      "doc": "Number of support functions per atom for a species. Don’t confuse\nsupport functions and PAOs ! Support functions can be expanded in\na basis set of PAOs or blips"
+    },
+    "Atom.Pseudopotential": {
+      "type": "presence",
+      "source": "source"
+    },
+    "Atom.SpinNeDn": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Specify the population of spin-down electrons for setting initial\nspin state of atomic densities"
+    },
+    "Atom.SpinNeUp": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Specify the population of spin-up electrons for setting initial\nspin state of atomic densities"
+    },
+    "Atom.SupportFunctionRange": {
+      "type": "real",
+      "source": "docs",
+      "default": "maximal PAO radius read from ion file",
+      "doc": "Confinement radius for the support functions for a given species"
+    },
+    "Atom.SupportGridSpacing": {
+      "type": "real",
+      "source": "docs",
+      "default": "none",
+      "doc": "The spacing of the blip grid (if using). Equivalent (under certain\ncircumstances) to a maximum g-vector of\npi/**SupportGridSpacing**\nplane wave cutoff as region radius and L matrix radius go to infinity. *Not used for PAO\ncalculations*.  N.B. Grid.GridCutoff will be reset to *at least* half\nSupportGridSpacing if too small."
+    },
+    "Atom.ValenceCharge": {
+      "type": "real",
+      "source": "docs",
+      "default": "read from ion file",
+      "doc": "Valence charge of species (e.g. 4 for carbon, 6 for oxygen)"
+    },
+    "AtomMove.AppendCoords": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Chooses whether to append coordinates to `UpdatedAtoms.dat` during atomic\nmovement (T) or to overwrite (F)"
+    },
+    "AtomMove.AtomicStress": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Toggle calculation of atomic contributions to the stress tensor. Used in\nheat flux/thermal conductivity calculations. Significantly increases\nmemory demands."
+    },
+    "AtomMove.BufferSize": {
+      "type": "real",
+      "source": "source",
+      "default": "4.0"
+    },
+    "AtomMove.CalcStress": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Toggle calculation of the stress tensor. Switching off can improve performance."
+    },
+    "AtomMove.CGLineMin": {
+      "type": "string",
+      "source": "source",
+      "length": 4,
+      "default": "safe"
+    },
+    "AtomMove.Debug": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "AtomMove.EnthalpyTolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "1e-5 Ha",
+      "doc": "Enthalpy tolerance for cell optimisation"
+    },
+    "AtomMove.ExtendedLagrangian": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects XL-BOMD (with “AtomMove.ReuseDM T”)"
+    },
+    "AtomMove.FIRE": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects FIRE method for structure relaxation (with `AtomMove.TypeOfRun md`)"
+    },
+    "AtomMove.Fire_f_alpha": {
+      "type": "real",
+      "source": "source",
+      "default": "0.99"
+    },
+    "AtomMove.Fire_f_dec": {
+      "type": "real",
+      "source": "source",
+      "default": "0.5"
+    },
+    "AtomMove.Fire_f_inc": {
+      "type": "real",
+      "source": "source",
+      "default": "1.1"
+    },
+    "AtomMove.FireAlpha": {
+      "type": "real",
+      "source": "source",
+      "default": "0.1"
+    },
+    "AtomMove.FireMaxStep": {
+      "type": "real",
+      "source": "source",
+      "default": "2.0"
+    },
+    "AtomMove.FireNBelowThresh": {
+      "type": "integer",
+      "source": "source",
+      "default": "3"
+    },
+    "AtomMove.FireNMaxSlowQMD": {
+      "type": "integer",
+      "source": "source",
+      "default": "10"
+    },
+    "AtomMove.FireNMin": {
+      "type": "integer",
+      "source": "source",
+      "default": "5"
+    },
+    "AtomMove.FixCentreOfMass": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T for MD, except F for FIRE; disabled when any atomic coordinate is fixed and unused for other run types",
+      "doc": "Remove the centre of mass velocity at every time step"
+    },
+    "AtomMove.FullStress": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Toggle calculation of the off-diagonal elements of the stress tensor, which\ncan be expensive, but is required for calculating certain properties."
+    },
+    "AtomMove.InitialChargeDensity": {
+      "type": "integer",
+      "source": "source"
+    },
+    "AtomMove.IonTemperature": {
+      "type": "real",
+      "source": "docs",
+      "default": "300 K for MD, 0 for Quench MD or FIRE",
+      "doc": "Initial temperature for molecular dynamics"
+    },
+    "AtomMove.LBFGSHistory": {
+      "type": "integer",
+      "source": "source",
+      "default": "5"
+    },
+    "AtomMove.MaxForceTol": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0005 Ha/bohr",
+      "doc": "The structure optimisation will stop when the maximum force component is less\nthan `AtomMove.MaxForceTol`."
+    },
+    "AtomMove.MaxSQNMStep": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.2 bohr",
+      "doc": "The maximum distance any atom can move during SQNM (in Bohr).  Applies to the\npart of the search direction not in the SQNM subspace (scaled directly by a step\nsize, which is limited to ensure this value is not exceeded)."
+    },
+    "AtomMove.McWeenyFreq": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0 (disabled)",
+      "doc": "McWeeny step is applied every N steps (with “AtomMove.ReuseDM T”)"
+    },
+    "AtomMove.NumSteps": {
+      "type": "integer",
+      "source": "docs",
+      "default": "100",
+      "doc": "Maximum number of steps for a structure optimisation or molecular dynamics run"
+    },
+    "AtomMove.OldBuffer": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "AtomMove.OptCell": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Turns on conjugate gradient relaxation of the simulation box dimensions a, b\nand c. Note that AtomMove.TypeOfRun must also be set to cg (except for method 2 below\nwhere sqnm will result in SQNM for atomic positions and CG for cell vectors)."
+    },
+    "AtomMove.OptCell.Constraint": {
+      "type": "string",
+      "source": "docs",
+      "default": "none",
+      "doc": "Applies a constraint to the relaxation.\n\nnone: Unconstrained relaxation.\n\n*Fixing a single cell dimension:*\n\n`a`: Fix the x-dimension of the simulation cell\n\n`b`: Fix the y-dimension of the simulation cell\n\n`c`: Fix the z-dimension of the simulation cell\n\n*Fixing multiple cell dimensions:*\n\nAny combination of the above separated by a space character. e.g: `a b` fixes\nboth the x- and y-dimensions of the simulation cell.\n\n*Fixing Ratios:*\n\nAny combination of a, b or c separated by a \"/\" character, e.g `c/a` fixes\nthe initial ratio of the z-dimension to the x-dimension.\n\n*Global scaling factor:*\n\n`volume`: minimize the total energy by scaling each simulation cell dimension by\nthe same global scaling factor. Search directions are set by the mean stress.",
+      "length": 20
+    },
+    "AtomMove.OptCell.EnTol": {
+      "type": "real",
+      "source": "source",
+      "default": "0.00001"
+    },
+    "AtomMove.OptCellMethod": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Cell optimisation method.\n\nOptions:\n\n1. Fixed fractional coordinates (only cell vectors)\n2. Alternating atomic position and cell vector optimisation (recommended for simultaneous optimisation)\n3. Simultaneous cell and atomic conjugate gradients relaxation; caution recommended (can be unstable)"
+    },
+    "AtomMove.OutputFreq": {
+      "type": "integer",
+      "source": "docs",
+      "default": "50",
+      "doc": "Frequency, in ionic steps, for writing MD frames to `md.frames` and, when\n`MD.TDEP` is true, TDEP-compatible lattice-dynamics files. It also\nsupplies the default MD frequency for the XSF and extended-XYZ trajectory\nfiles."
+    },
+    "AtomMove.PulaySimpleStep": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "AtomMove.QMDAlpha": {
+      "type": "real",
+      "source": "source",
+      "default": "0.5"
+    },
+    "AtomMove.QuenchMD": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects Quenched MD for structure relaxation (with `AtomMove.TypeOfRun md`)"
+    },
+    "AtomMove.ReadVelocity": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T when `AtomMove.RestartRun` is true; F otherwise",
+      "doc": "Read velocities from `md.checkpoint` during an MD restart, or from\n`velocity.dat` otherwise"
+    },
+    "AtomMove.ResetCG": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "AtomMove.RestartRun": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Restart an MD run. Unless explicitly overridden, this defaults\n`General.LoadDM`, `SC.MakeInitialChargeFromK` and\n`AtomMove.ReadVelocity` to T. It also defaults `XL.LoadX` to T for\nXL-BOMD, and `Basis.LoadCoeffs` to T for MSSF and blip-basis calculations.\nAtomic coordinates are read from `md.position`; velocities and extended-\nsystem variables are read from `md.checkpoint`."
+    },
+    "AtomMove.ReuseDM": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Selects the use of last-step L-matrix (`ordern`) or K-matrix(`diagon`)\nduring MD or structure relaxation"
+    },
+    "AtomMove.ReuseInvS": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects the use of T-matrix in MD run  (rare)"
+    },
+    "AtomMove.ReuseSFcoeff": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Selects the use of last-step PAO coefficients of multi-site support functions\nduring MD or structure relaxation"
+    },
+    "AtomMove.RigidBonds": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "AtomMove.SkipEarlyDM": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects the skip of earlyDM calculation in MD run"
+    },
+    "AtomMove.StopOnEmptyBundle": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "AtomMove.StressTolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.1 GPa",
+      "doc": "Stress tolerance for cell optimisation"
+    },
+    "AtomMove.TargetPressure": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0 GPa",
+      "doc": "External pressure for NPT molecular dynamics and cell optimisation"
+    },
+    "AtomMove.TestAllForces": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Switch to test *all* force contributions or not"
+    },
+    "AtomMove.TestForceAtom": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Atom to move"
+    },
+    "AtomMove.TestForceDelta": {
+      "type": "real",
+      "source": "docs",
+      "default": "1e-5 bohr",
+      "doc": "Distance atom will be moved for numerical evaluation of force"
+    },
+    "AtomMove.TestForceDirection": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Direction in which atom will be moved (1=x; 2=y; 3=z)"
+    },
+    "AtomMove.TestForces": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flag for testing forces with comparison of analytic and numerical calculations.\nCan produce *large* amounts of output"
+    },
+    "AtomMove.TestSpecificForce": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Label for which force contribution to test. Note that for PAOs non-local Pulay\nand Hellman-Feynman forces are found together as part of the HF calculation;\nphi Pulay refers to changes in phi(mathbfr) when atoms move,\nwhile S Pulay refers to changes in S when atoms move. Options:\n\n1 Total\n2 Total Hellman-Feynman\n3 Total Pulay\n4 Non-SC Correction\n5 Non-local phi Pulay\n6 KE phi Pulay\n7 Local phi Pulay\n8 S Pulay"
+    },
+    "AtomMove.Timestep": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.5",
+      "doc": "Time step for molecular dynamics"
+    },
+    "AtomMove.TypeOfRun": {
+      "type": "string",
+      "source": "docs",
+      "default": "static",
+      "doc": "values: static/cg/sqnm/lbfgs/md\n\nOptions:\n\nstatic — Single point calculation\n\ncg — Structure optimisation by conjugate gradients\n\nsqnm - Stabilised Quasi-Newton Minimisation (recommended approach)\n\nlbfgs — Structure optimisation by LBFGS (Limited Memory Broyden–Fletcher–Goldfarb–Shanno algorithm)\n\nmd — Velocity Verlet algorithm",
+      "options": [
+        "static",
+        "cg",
+        "sqnm",
+        "lbfgs",
+        "md"
+      ],
+      "length": 20
+    },
+    "AtomMove.WriteExtXYZ": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Write coordinates, lattice vectors, energy, forces and stress in extended\nXYZ format to `trajectory.xyz`. Moving-atom runs write frames every\n`AtomMove.XyzFreq` steps; a static run writes one frame."
+    },
+    "AtomMove.WriteXSF": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Write atomic coordinates to `trajectory.xsf`. During MD, frames are\nwritten every `AtomMove.XsfFreq` steps. Structure-relaxation methods write\na frame after every ionic step."
+    },
+    "AtomMove.XsfFreq": {
+      "type": "integer",
+      "source": "docs",
+      "default": "same as `AtomMove.OutputFreq`",
+      "doc": "Frequency, in MD steps, of atomic-coordinate output to `trajectory.xsf`.\nThis setting is not used by structure-relaxation methods."
+    },
+    "AtomMove.XyzFreq": {
+      "type": "integer",
+      "source": "docs",
+      "default": "same as `AtomMove.OutputFreq` for MD; 1 for other run types",
+      "doc": "Frequency of output to `trajectory.xyz` during moving-atom runs."
+    },
+    "Basis.AnalyticBlipIntegrals": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Basis.BasisSet": {
+      "type": "string",
+      "source": "docs",
+      "default": "PAOs",
+      "doc": "values: blips/PAOs\n\nSelects the basis set in which to expand the support functions (localised orbitals).\n\nOptions:\n\n-  PAOs — Pseudo-atomic orbitals\n\n-  blips — B-splines",
+      "options": [
+        "blips",
+        "PAOs"
+      ],
+      "length": 10
+    },
+    "Basis.FlagNewAngular": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "Basis.InitBlipFlag": {
+      "type": "string",
+      "source": "source",
+      "length": 10,
+      "default": "pao"
+    },
+    "Basis.LoadCoeffs": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F, or T when `AtomMove.RestartRun` is true (for blips and MSSF)",
+      "doc": "Load existing support-function coefficients. Blip calculations read the\nper-process `blip_coeffs` files; MSSF calculations read the dumped\n`SFcoeff` matrix files."
+    },
+    "Basis.MultisiteSF": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Basis.OnsiteBlipsAnalytic": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "Basis.PaoInfoFile": {
+      "type": "string",
+      "source": "source",
+      "length": 80,
+      "default": "pao.dat"
+    },
+    "Basis.PaoKspaceOlCutoff": {
+      "type": "real",
+      "source": "docs",
+      "default": "1000.0",
+      "doc": "Determines the cutoff for reciprocal-space grid spacing for PAO integrals"
+    },
+    "Basis.PaoKspaceOlGridspace": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.1",
+      "doc": "Determines the reciprocal-space grid spacing for PAO integrals"
+    },
+    "Basis.PaoNormFlag": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Determines whether PAOs are normalised"
+    },
+    "Basis.PAOs_StoreAllAtomsInCell": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Determines whether coefficients for all atoms in cell are stored on each\nprocessor (improves speed but potentially memory expensive, particularly with\nlarge systems) or only local atom coefficients (increases communication overhead)"
+    },
+    "Basis.PGaussExponent": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "Basis.ReadSupportSpec": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Basis.SGaussExponent": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "Basis.SpinDependentSF": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Basis.SupportPaoFile": {
+      "type": "string",
+      "source": "source",
+      "length": 80,
+      "default": "supp_pao.dat"
+    },
+    "Basis.SupportSpecFile": {
+      "type": "string",
+      "source": "source",
+      "length": 80,
+      "default": "support.dat"
+    },
+    "Basis.SymmetryBreaking": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Determines whether symmetry-breaking assignment of PAOs to support functions\nis allowed. In general, it is *highly* recommended that all atoms have sufficient\nsupport functions to span the space of angular momenta used in PAOs\n(i.e. 2l+1 support functions for each l channel used for PAOs);\nreducing the number potentially results in symmetry breaking and unphysical behaviour"
+    },
+    "Basis.TestBasisGrad_H": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Test H-derived gradient ?"
+    },
+    "Basis.TestBasisGrad_S": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Test S-derived gradient ?"
+    },
+    "Basis.TestBasisGradBoth": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Test both S- and H-derived gradients (i.e. gradients arising from change of\nS or H when support functions vary) ?"
+    },
+    "Basis.TestBasisGradients": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Chooses whether gradients of energy with respect to basis function coefficients\nshould be tested (using numerical vs. analytical gradients). **WARNING :** this\nproduces large amounts of data"
+    },
+    "Basis.TestBasisGradTot": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Test total gradient ?"
+    },
+    "Basis.UsePulayForPAOs": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Determines whether to use Pulay DIIS for minimisation of PAO basis coefficients"
+    },
+    "cDFT.AtomGroups": {
+      "type": "block",
+      "source": "docs",
+      "doc": "Each line specifies a group index, number of atoms, target charge and block\nlabel. For each line, a block with that label must list the atom numbers in\nthe group."
+    },
+    "cDFT.MaxIterations": {
+      "type": "integer",
+      "source": "docs",
+      "default": "50",
+      "doc": "Maximum iterations permitted"
+    },
+    "cDFT.NumberAtomGroups": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Number of groups of atoms"
+    },
+    "cDFT.Perform_cDFT": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects cDFT operation"
+    },
+    "cDFT.Tolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.001",
+      "doc": "Tolerance on charge"
+    },
+    "cDFT.Type": {
+      "type": "integer",
+      "source": "docs",
+      "default": "2",
+      "doc": "values: 1 or 2\n\nSelects constraint to be for absolute charge on groups (1) or difference between two groups (2)"
+    },
+    "ChemicalSpeciesLabel": {
+      "type": "block",
+      "source": "docs",
+      "doc": "Lists all atomic species used in the calculation. Format:\n\n- `1 atomic_mass1 element_label_1`\n- `2 atomic_mass2 element_label_2`\n- `...`\n- `n atomic_mass_n_ element_label_n`\n\n(Note that the block must end with %endblock ChemicalSpeciesLabel.)\n1-–n are integer numbers used in the coordinate file to identify\natomic species, as discussed in the io_coords\nsection.  The atomic masses are only used for dynamics.  The\nelement labels should have a corresponding ion file\n`element_label_x.ion` and *may* have an accompanying atom\nspecification block.\n\nThere can then be up to n atom specification blocks whose names\nshould be `element_label_x`.  When using primitive PAOs for support functions many of these are\nread from the ion file."
+    },
+    "DeltaSCF.HOMOLimit": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "How many states down from HOMO to search for localised excitation"
+    },
+    "DeltaSCF.HOMOThresh": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.5",
+      "doc": "Threshold for identifying a localised occupied source state (sum of the\nsquared moduli of coefficients on the selected atoms)"
+    },
+    "DeltaSCF.LocalExcitation": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Select an excitation localised on a group of atoms. When enabled, the\n`cDFT.AtomGroups` block and every atom-group block named within it are\nrequired; CONQUEST stops if any of these blocks is absent. At least one of\n`DeltaSCF.HOMOLimit` and `DeltaSCF.LUMOLimit` must be nonzero for the\nlocalised-excitation analysis to remain enabled."
+    },
+    "DeltaSCF.LUMOLimit": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "How many states up from LUMO to search for localised excitation"
+    },
+    "DeltaSCF.LUMOThresh": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.5",
+      "doc": "Threshold for identifying a localised unoccupied target state (sum of the\nsquared moduli of coefficients on the selected atoms)"
+    },
+    "DeltaSCF.SourceChannel": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Spin channel for electron source"
+    },
+    "DeltaSCF.SourceLevel": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Eigenstate number to remove electron from (source)"
+    },
+    "DeltaSCF.SourceNFold": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Allows selection of more than one level for excitation source (N-fold)"
+    },
+    "DeltaSCF.TargetChannel": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Spin channel for electron target"
+    },
+    "DeltaSCF.TargetLevel": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Eigenstate number to promote electron to (target)"
+    },
+    "DeltaSCF.TargetNFold": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Multiplicity of target (N-fold)"
+    },
+    "DFT-D2_range": {
+      "type": "real",
+      "source": "docs",
+      "default": "23.0",
+      "doc": "DFT-D2 cutoff range (bohr)"
+    },
+    "DFTplusU": {
+      "type": "block",
+      "source": "docs",
+      "default": "none; required when `DM.DFTplusU` is true",
+      "doc": "Defines the PAO projector and Hubbard U value for each corrected species.\nEach line has the form:\n\n   species  n  l  zeta  U\n\n`species` is the species number, `n` and `l` are the principal and\nangular-momentum quantum numbers, `zeta` selects the zeta function, and\n`U` is given in Hartree.  The current implementation stores one projector\ndefinition per species, so each corrected species should be listed once."
+    },
+    "Diag.AdjustEf": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "True",
+      "doc": "With Fermi-Dirac occupations, move the Fermi level to the middle of a\ndetected band gap. Set this false to disable the adjustment. This option\ndoes not affect Methfessel-Paxton or integer occupations; integer\noccupations always use the midgap Fermi level."
+    },
+    "Diag.BlockSizeC": {
+      "type": "integer",
+      "source": "docs",
+      "default": "equal to `Diag.BlockSizeR` with padding; otherwise as described above",
+      "doc": "R ... rows, C ... columns\nThese are ScaLAPACK parameters, and can be set heuristically by the code.\nBlocks are sub-divisions of matrices, used to divide up the matrices between processors.\nThe block sizes need to be factors of the square matrix size\n(i.e. sum_atomsNSF(atom)). A value of 64 is considered\noptimal by the ScaLAPACK user’s guide.\n\nIf Diag.PaddingHmatrix is set to true then the block sizes can take any value,\nbut BlockSizeR and BlockSizeC must be the same.\n\nWith padding disabled, omitting `Diag.BlockSizeR` causes both block sizes\nto be determined automatically. If `Diag.BlockSizeR` is specified,\n`Diag.BlockSizeC` is read separately and defaults to 1 if omitted."
+    },
+    "Diag.BlockSizeR": {
+      "type": "integer",
+      "source": "docs",
+      "default": "32 with padding; otherwise determined automatically",
+      "doc": "Block size for rows (See next).\nThe default value is 32 when `Diag.PaddingHmatrix` is true. When padding\nis disabled and this keyword is omitted, the value is determined\nautomatically.\nIt is recommended to check the efficiency (CPU time) on your platform by changing this value.\nUsually 20-40 is appropriate."
+    },
+    "Diag.dk": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Sets the number of k-points in the Monkhorst-Pack method so that the spacing\nin reciprocal space is less than the specified value."
+    },
+    "Diag.EfStepFiness": {
+      "type": "real",
+      "source": "docs",
+      "default": "1.0",
+      "doc": "Parameter controlling the finness of the Fermi energy search step used in\nMethfessel-Paxton smearing method (see gs_diag_smear)"
+    },
+    "Diag.ELPA2Kernel": {
+      "type": "string",
+      "source": "source",
+      "length": 16,
+      "default": "GENERIC"
+    },
+    "Diag.ELPA_API": {
+      "type": "integer",
+      "source": "source",
+      "default": "20181113"
+    },
+    "Diag.ELPA_GPU": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Diag.ELPASolver": {
+      "type": "string",
+      "source": "source",
+      "length": 16,
+      "default": "ELPA1"
+    },
+    "Diag.GammaCentred": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects Monkhorst-Pack mesh centred on the Gamma point"
+    },
+    "Diag.GaussianHeight": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.1",
+      "doc": "The height of Gaussian function used to determine the width of Methfessel-Paxton\n approximation to delta-function (see gs_diag_smear)"
+    },
+    "Diag.IntegerOccs": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "False",
+      "doc": "Specifies integer occupation of eigenstates (overrides `Diag.SmearingType`)"
+    },
+    "Diag.KpointLines": {
+      "type": "block",
+      "source": "docs",
+      "default": "none; required when `Diag.KspaceLines` is true",
+      "doc": "Lists the start and end points of each k-space line in fractional\ncoordinates. The block must contain two entries for every line specified\nby `Diag.NumKptLines`."
+    },
+    "Diag.Kpoints": {
+      "type": "block",
+      "source": "docs",
+      "default": "absent (Gamma point only)",
+      "doc": "Lists fractional coordinates and weights of explicit k-points as\n`x_fract y_fract z_fract weight`. If this block is absent and neither a\nMonkhorst-Pack mesh nor k-space lines are requested, CONQUEST uses the\nGamma point with unit weight."
+    },
+    "Diag.KProcGroups": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Number of k-point processor groups for k-point parallelisation\n(see gs_diag_para)"
+    },
+    "Diag.KspaceLines": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Generates k-points along lines in reciprocal space. This option is used\nonly when `Diag.MPMesh` is false. See the\nband-structure procedure for an example."
+    },
+    "Diag.kT": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.001",
+      "doc": "Smearing temperature"
+    },
+    "Diag.MaxBrktSteps": {
+      "type": "integer",
+      "source": "source",
+      "default": "50"
+    },
+    "Diag.MaxEfIter": {
+      "type": "integer",
+      "source": "source",
+      "default": "50"
+    },
+    "Diag.MPMesh": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Switches on/off the Monkhorst-Pack mesh. When true, explicit k-points and\nk-space lines are ignored."
+    },
+    "Diag.MPMeshX": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Specifies the number n of k-points along the x(y,z) axis."
+    },
+    "Diag.MPMeshY": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Specifies the number n of k-points along the x(y,z) axis."
+    },
+    "Diag.MPMeshZ": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Specifies the number n of k-points along the x(y,z) axis."
+    },
+    "Diag.MPOrder": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Order of Bessel function approximation to delta-function used in Methfessel-Paxton smearing"
+    },
+    "Diag.MPShiftX": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Specifies the shift *s* of k-points along the x(y,z) axis, in fractional\ncoordinates."
+    },
+    "Diag.MPShiftY": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Specifies the shift *s* of k-points along the x(y,z) axis, in fractional\ncoordinates."
+    },
+    "Diag.MPShiftZ": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Specifies the shift *s* of k-points along the x(y,z) axis, in fractional\ncoordinates."
+    },
+    "Diag.NElecLess": {
+      "type": "real",
+      "source": "docs",
+      "default": "10.0",
+      "doc": "The number of electrons to subtract from the total number of electrons in each\nspin channel, which gives the starting point for searching the lower bound for\nFermi energy. Used in Methfessel-Paxton smearing method\n(see gs_diag_smear)"
+    },
+    "Diag.NumKptLines": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Number of k-space lines used when `Diag.KspaceLines` is true."
+    },
+    "Diag.NumKpts": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1 for explicit points; 2 points per line",
+      "doc": "Number of explicitly listed k-points, or the number of generated points on\neach line when `Diag.KspaceLines` is true. No symmetry is applied."
+    },
+    "Diag.PaddingHmatrix": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Setting this flag allows the Hamiltonian and overlap matrices to be\nmade larger than their physical size, so that ScaLAPACK block sizes can\nbe set to any value (which can significantly improve efficiency).  At present, the\nautomatic setting of block sizes does not use this functionality; if\ndesired, block sizes must be set manually (note that the optimum block\nsize is likely to be different on different machines).  (Available from v1.2)"
+    },
+    "Diag.ProcCols": {
+      "type": "integer",
+      "source": "docs",
+      "default": "Determined automatically",
+      "doc": "Number of columns in the processor grid for SCALAPACK within each k-point\nprocessor group.  The rows and columns need to multiply\ntogether to be less than or equal to the number of processors. If ProcRows\ntimes ProcCols < number of processors, some processors will be left idle."
+    },
+    "Diag.ProcRows": {
+      "type": "integer",
+      "source": "docs",
+      "default": "Determined automatically",
+      "doc": "Number of rows in the processor grid for SCALAPACK within each k-point processor\ngroup"
+    },
+    "Diag.SmearingType": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Specifies the type of smearing used\n\n```text\n+-----+---------------------+\n| 0   | Fermi-Dirac         |\n+-----+---------------------+\n| 1   | Methfessel-Paxton   |\n+-----+---------------------+\n```"
+    },
+    "Diag.UseELPA": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "DM.ConstantMu": {
+      "type": "presence",
+      "source": "docs",
+      "default": "absent (fixed number of electrons)",
+      "doc": "Fix the chemical potential at `DM.mu`. Any occurrence of this tag,\nincluding `DM.ConstantMu F`, enables fixed-chemical-potential mode. Omit\nthe tag for the normal fixed-electron-number mode."
+    },
+    "DM.DFTplusU": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Enables the DFT+U correction.  A `DFTplusU` block is required when this\noption is enabled.  DFT+U is not available with a blip basis; CONQUEST\ndisables it with a warning in that case."
+    },
+    "DM.InvSDeltaOmegaTolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0001",
+      "doc": "Tolerance which determines when the iterative minimisation to find S^-1\nshould finish. deltaOmega_n = N_orbitals (Omega_n - Omega_n-1),\nwhere Omega is defined in description for `DM.InvSTolerance`. This parameter\ndiffers from `DM.InvSTolerance` in that the iterative S^-1 finder\nwill end iteration when deltaOmega is less than or equal to\n`DM.InvSDeltaOmegaTolerance`, while `DM.InvSTolerance` determines whether\nto reset S^-1 to identity (i.e. whether a satisfactory S^-1\nhas been found) based on the final Omega produced from the iterative loop"
+    },
+    "DM.InvSMaxSteps": {
+      "type": "integer",
+      "source": "docs",
+      "default": "100",
+      "doc": "Sets the maximum number of iterations for finding S^-1"
+    },
+    "DM.InvSTolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.01",
+      "doc": "Tolerance on iterative minimisation to find S^-1. If\nOmega = Tr[(I-TS)^2]/N_orbitals is above this,\nidentity will be used"
+    },
+    "DM.L_range": {
+      "type": "real",
+      "source": "docs",
+      "default": "1.0",
+      "doc": "Cutoff applied to L matrix (total energy will converge with increasing range;\nsuggested minimum for O(N) calculations is twice largest support function range;\nsee gs_on for more details)"
+    },
+    "DM.LinTol": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.1",
+      "doc": "Tolerance on linearity required before switching to Pulay minimisation"
+    },
+    "DM.LVariations": {
+      "type": "integer",
+      "source": "docs",
+      "default": "50",
+      "doc": "Maximum number of variations performed in search for ground-state density matrix"
+    },
+    "DM.MaxPulay": {
+      "type": "integer",
+      "source": "docs",
+      "default": "5",
+      "doc": "Maximum number of iterations stored for Pulay minimisation"
+    },
+    "DM.MaxPulayStepSize": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.1",
+      "doc": "Maximum allowed step size for Pulay minimisation in Energy minimisation stage\nof the calculation. Not to be confused with the Pulay mixing step size\nfor charge self-consistency."
+    },
+    "DM.MinPulayStepSize": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.001",
+      "doc": "Minimum allowed step size for Pulay minimisation in Energy minimisation stage\nof the calculation. Note that the actual step size is calculated by  automatically,\nbut will be constrained within the range defined by `DM.MinPulayStepSize`\nand `DM.MaxPulayStepSize`. Not to be confused with the Pulay mixing step\nsize for charge self-consistency."
+    },
+    "DM.mu": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Value of Fermi level for fixed Fermi level calculations"
+    },
+    "DM.SolutionMethod": {
+      "type": "string",
+      "source": "docs",
+      "default": "diagon",
+      "doc": "values: ordern/diagon\n\nSelects the method for finding the ground state density matrix. This can currently\nbe either diagonalisation (diagon: minimising the energy with respect to the\ndensity matrix elements) or an O(N) method (ordern a combination of the\ntechniques of Li et al. and Palser and Manolopoulos.)",
+      "options": [
+        "ordern",
+        "diagon"
+      ],
+      "length": 6
+    },
+    "DM.WriteOccMat": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T when `DM.DFTplusU` is true",
+      "doc": "Prints the DFT+U occupation matrices in the main output.  This option is\nread only when `DM.DFTplusU` is true."
+    },
+    "EXX.Alpha": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.25",
+      "doc": "Fraction of exact exchange for the density functional XC\nfunctional. For example, a value of 1 yields to full EXX with\nno GGA exchange."
+    },
+    "EXX.Cutoff": {
+      "type": "real",
+      "source": "source",
+      "default": "100.0"
+    },
+    "EXX.Debug": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "EXX.DynamicAllocation": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "EXX.FFTWEwaldAlpha": {
+      "type": "real",
+      "source": "source",
+      "default": "3.0"
+    },
+    "EXX.FFTWSolver": {
+      "type": "string",
+      "source": "source",
+      "length": 20,
+      "default": "ewald"
+    },
+    "EXX.Filter": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "EXX.FilterGrid": {
+      "type": "integer",
+      "source": "source",
+      "default": "2"
+    },
+    "EXX.FilterThreshold": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0e-10"
+    },
+    "EXX.Grid": {
+      "type": "string",
+      "source": "docs",
+      "default": "`standard`",
+      "doc": "Grid accuracy for numerical solution of local the Poisson equation.\nChoose either `coarse`, `standard` or `fine`.",
+      "length": 20
+    },
+    "EXX.GridSpacing": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "EXX.GTO": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "EXX.GTOPoisson": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "EXX.IntegRadius": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "EXX.MethodSCF": {
+      "type": "integer",
+      "source": "source"
+    },
+    "EXX.Overlap": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "EXX.PAOCartesian": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "EXX.PoissonSolver": {
+      "type": "string",
+      "source": "source",
+      "length": 20,
+      "default": "fftw"
+    },
+    "EXX.Scheme": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Select the algorithm to compute EXX matrix elements based on local\nnumerical Poisson solver. Either the contraction reduction\nintegral (CRI) method or full/screened computation\nof the electron repulsion integrals (ERIs) at each SCF step. For\nthe latter, possibility of storing the integrals computed at the\nfirst SCF step is available.\n\n-  1 Direct SCF using the CRI algorithm\n-  2 Direct SCF using explicit calculation of ERIs\n-  3 Indirect SCF using explicit calculation of ERIs and storage\n\nWe recommand either 1 or 3."
+    },
+    "EXX.StartAfterIter": {
+      "type": "integer",
+      "source": "source",
+      "default": "2"
+    },
+    "EXX.SXrange": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "EXX.Xrange": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "General.AverageAtomicDiameter": {
+      "type": "real",
+      "source": "docs",
+      "default": "5.0",
+      "doc": "Related to space-filling"
+    },
+    "General.BlockAssign": {
+      "type": "string",
+      "source": "source",
+      "length": 10,
+      "default": "Hilbert"
+    },
+    "General.CalcPol": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "General.DFT_D2": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects DFT-D2"
+    },
+    "General.DifferentFunctional": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "General.DistanceUnits": {
+      "type": "string",
+      "source": "docs",
+      "default": "a0",
+      "doc": "**Output only** Chooses units for distance (Bohr: a0/bohr or Ångströms: A).",
+      "options": [
+        "a0",
+        "bohr",
+        "A"
+      ],
+      "length": 8
+    },
+    "General.EnergyUnits": {
+      "type": "string",
+      "source": "docs",
+      "default": "Ha",
+      "doc": "**Output only** Chooses units for energy",
+      "options": [
+        "Ha",
+        "Ry",
+        "eV"
+      ],
+      "length": 8
+    },
+    "General.EwaldAccuracy": {
+      "type": "real",
+      "source": "docs",
+      "default": "1e-10",
+      "doc": "Accuracy for ewald sum (in Ha/atom)"
+    },
+    "General.FunctionalType": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0 (take the functional from the ion files)",
+      "doc": "Selects the exchange-correlation functional. If the native\nCONQUEST XC implementation is used, there are three\nparameterisations of the LDA available, as well as three variants\nof the PBE GGA functional, with numbers given below.\n\nIf a nonzero value differs from the functional stored in the ion files,\n`General.DifferentFunctional` must be true or CONQUEST will stop.\n\n```text\n=========================================  ======= =======================\nFunctional                                 Keyword Ref\n=========================================  ======= =======================\nLDA Perdew-Zunger, no SIC                  1\nLDA Goedecker-Teter-Hutter 96              2\nLSDA Perdew-Wang 92 (default)              3\nGGA Perdew-Burke-Ernzerhof 96 (PBE)        101\nGGA PBE + Zhang-Yang 98 (revPBE)           102\nGGA PBE + Hammer-Hansen-Norskov 99 (RPBE)  103\nGGA WC                                     104\nhybrid PBE0   (25% of exact exchange)      201\n=========================================  ======= =======================\n```\n\nAt the moment, only LSDA Perdew-Wang 92 and the three GGA\nPerdew-Burke-Ernzerhof functional variants can be used in spin polarised calculations.\n\nAt the moment, only hybrid functionals with GGA PBE are allowed. Fraction of\nexact exchange can be tuned. **Warning**: EXX contribution to forces are not\nimplemented yet.\n\nNote that, if the code is compiled with LibXC, the full LibXC\nset of functionals is available, selected with a negative six\ndigit number (-XXXCCC or -CCCXXX)."
+    },
+    "General.GapThreshold": {
+      "type": "real",
+      "source": "docs",
+      "default": "2.0*(largest support radius)",
+      "doc": "Related to space-filling"
+    },
+    "General.LoadBalance": {
+      "type": "string",
+      "source": "docs",
+      "default": "atoms",
+      "doc": "Applies to Hilbert above; chooses whether to distribute atoms or partitions\nevenly between processors, or to balance the number of support functions\n(you are *strongly* recommended to use atoms)",
+      "options": [
+        "atoms",
+        "partitions",
+        "supportfunctions"
+      ],
+      "length": 20
+    },
+    "General.LoadDM": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T when `AtomMove.RestartRun` is true; F otherwise",
+      "doc": "Specifies whether to load a previous density matrix (K or L depending on\nwhether diagonalisation or linear scaling are selected) from files"
+    },
+    "General.LoadInvS": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects loading of inverse S matrix from previous step (not\nrecommended)"
+    },
+    "General.LoadRho": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Specifies whether to load a previous charge density from files"
+    },
+    "General.MaxAtomsPartition": {
+      "type": "integer",
+      "source": "docs",
+      "default": "34",
+      "doc": "Applies to Hilbert above; specifies maximum number of atoms\nallowed in a partition; triggers extra level of recursion in\npartitioner"
+    },
+    "General.MaxTempMatrices": {
+      "type": "integer",
+      "source": "docs",
+      "default": "100",
+      "doc": "Allows user to increase number of temporary matrices; sometimes\nrequired for wavefunction output."
+    },
+    "General.MaxTime": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Maximum wall time for calculation in seconds. Conquest will exit\ngracefully on completion of an ionic relaxation/MD step"
+    },
+    "General.MemoryUnits": {
+      "type": "string",
+      "source": "docs",
+      "default": "MB",
+      "doc": "**Output only** Chooses units for memory use",
+      "options": [
+        "kB",
+        "MB",
+        "GB"
+      ],
+      "length": 8
+    },
+    "General.MixXCGGAInOut": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.5",
+      "doc": "For non-SCF calculations only, chooses how to mix the proportions of\nGGA XC stress contribution (from the change of the electron density\ngradient) found using input (0.0 gives pure input) and output (1.0\ngives pure output) densities.  Note that this is an approximation but\nvarying the value significantly away from 0.5 will give inconsistency\nbetween stress and energy."
+    },
+    "General.NetCharge": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Specifies net charge on unit cell; implemented rather crudely with\na neutralising background charge assumed. Note that a *positive*\nvalue indicates *excess* electrons"
+    },
+    "General.NeutralAtom": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Use neutral atom potential or not (removes need for Ewald sum)"
+    },
+    "General.NeutralAtomProjector": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects projector expansion of neutral atom potential; still in\ndevelopment.  Only for expert use.  (Allows specification of\nmaximum l value for projectors and list of number of projectors\nfor each l value.)"
+    },
+    "General.NeutralAtomProjectorMaxL": {
+      "type": "integer",
+      "source": "source",
+      "default": "3"
+    },
+    "General.NewRun": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Switches between new run and restart (N.B. restart has *not* been implemented yet)"
+    },
+    "General.NPartitionsX": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0 (i.e. use Hilbert partitioning, above)",
+      "doc": "Allows the user to specify the number of partitions in x, y and z\ndirections"
+    },
+    "General.NPartitionsY": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0 (i.e. use Hilbert partitioning, above)",
+      "doc": "Allows the user to specify the number of partitions in x, y and z\ndirections"
+    },
+    "General.NPartitionsZ": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0 (i.e. use Hilbert partitioning, above)",
+      "doc": "Allows the user to specify the number of partitions in x, y and z\ndirections"
+    },
+    "General.NumberOfSpecies": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Number of species in cell"
+    },
+    "General.only_Dispersion": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects only DFT_D2 calculation (no electronic structure etc)"
+    },
+    "General.PAOFromFiles": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Allows you to give explicit file name for .ion files in atom block"
+    },
+    "General.PartitionMethod": {
+      "type": "string",
+      "source": "docs",
+      "default": "Hilbert",
+      "doc": "Chooses method for partitioning (read from file or use dynamic partitioner\nbased on Hilbert curve)\n\nOptions:\n\n-  Hilbert (default) — Automatic partitioning using Hilbert curves;\n   safe for initial use though optimum load balancing *not*\n   guaranteed\n-  File — Reads a file (NOT recommended)",
+      "options": [
+        "File",
+        "Hilbert"
+      ],
+      "length": 10
+    },
+    "General.PolDir": {
+      "type": "integer",
+      "source": "source",
+      "default": "0"
+    },
+    "General.PseudopotentialType": {
+      "type": "string",
+      "source": "docs",
+      "default": "hamann",
+      "doc": "Type of pseudopotential (in practice, this defines how the local\npart of the pseudopotential is handled). The normal values are\n`hamann` for ONCVPSP-derived data and `siesta` for SIESTA ion files.",
+      "length": 5
+    },
+    "General.RNGSeed": {
+      "type": "integer",
+      "source": "docs",
+      "default": "-1",
+      "doc": "Seed for the random number generator. If less than 0, a random seed will be\ngenerated, otherwise the specified seed is used, and the same\nsequence of random numbers will be generated every time. Useful for\nreproducing MD runs."
+    },
+    "General.TimeThreshold": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.001",
+      "doc": "Minimum time for a timer to be printed (in seconds)"
+    },
+    "General.vdWDFT": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects vdW DF"
+    },
+    "Grid.GridCutoff": {
+      "type": "real",
+      "source": "docs",
+      "default": "50 Ha.",
+      "doc": "An energy that defines the spacing of the *integration* grid (though for a blip calculation\nmust be at least twice as fine as blip grid, and will be adjusted). Note that\nthe value chosen will automatically be forced to be a factor of 3, 4 and 5 only\n(to fit with default FFT routines)"
+    },
+    "Grid.GridSpacing": {
+      "type": "real",
+      "source": "docs",
+      "default": "zero (value taken from Grid.GridCutoff above)",
+      "doc": "As an alternative, the grid spacing in Bohr radii can be set (the code will determine a number\nof grid points that will be below this value)"
+    },
+    "Grid.InBlockX": {
+      "type": "integer",
+      "source": "docs",
+      "default": "4",
+      "doc": "This is the size of a grid point block (i.e., how many grid points are in one\nblock in the x (y,z) direction), which must be a multiple of 2, 3,\nor 5 (larger values may impact on parallel efficiency)."
+    },
+    "Grid.InBlockY": {
+      "type": "integer",
+      "source": "docs",
+      "default": "4",
+      "doc": "This is the size of a grid point block (i.e., how many grid points are in one\nblock in the x (y,z) direction), which must be a multiple of 2, 3,\nor 5 (larger values may impact on parallel efficiency)."
+    },
+    "Grid.InBlockZ": {
+      "type": "integer",
+      "source": "docs",
+      "default": "4",
+      "doc": "This is the size of a grid point block (i.e., how many grid points are in one\nblock in the x (y,z) direction), which must be a multiple of 2, 3,\nor 5 (larger values may impact on parallel efficiency)."
+    },
+    "Grid.PointsAlongX": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Grid points along x (y,z). Overwrites the values set by **Grid.GridCutoff**.\nThe default FFT code requires that the number of grid points have prime\nfactors of 2, 3 or 5"
+    },
+    "Grid.PointsAlongY": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Grid points along x (y,z). Overwrites the values set by **Grid.GridCutoff**.\nThe default FFT code requires that the number of grid points have prime\nfactors of 2, 3 or 5"
+    },
+    "Grid.PointsAlongZ": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Grid points along x (y,z). Overwrites the values set by **Grid.GridCutoff**.\nThe default FFT code requires that the number of grid points have prime\nfactors of 2, 3 or 5"
+    },
+    "Grid.ReadBlocks": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "If specified, the code reads information about blocks from the file make_blk.dat"
+    },
+    "IO.AtomChargeOutput": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "IO.AtomOutputThreshold": {
+      "type": "integer",
+      "source": "docs",
+      "default": "200",
+      "doc": "Threshold below which atomic positions are output on\ninitialisation, and atomic forces are output at the end of a\nstatic run."
+    },
+    "IO.BackTraceOn": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "IO.Blocks": {
+      "type": "string",
+      "source": "source",
+      "length": 80
+    },
+    "IO.CheckInitialAtomicDistances": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "IO.Coordinates": {
+      "type": "string",
+      "source": "docs",
+      "default": "none",
+      "doc": "Specifies the file with atomic coordinates. See io_coords\nfor details on the file format",
+      "length": 80
+    },
+    "IO.DumpBibTeX": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "IO.DumpChargeDensity": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Whether to write out the charge\ndensity.  If T, then the charge density will be written out at\nself-consistency; additionally, if `IO.Iprint_SC` is larger than\n2, the charge density will be written out at every step of the SCF\ncycle.  The resulting `chden.nnn` files can be converted to cube\nformat files using the post-processing utility."
+    },
+    "IO.DumpESPot": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flags to allow dumping of different local potentials (Hartree, XC, pseudopotential, electrostatic, total).\nOnly active when a static self-consistent run is chosen. (NB each flag must be set to true for output,\nsuch as `IO.DumpHarPot T` etc.)  Files can be converted to cube format as for charge density by setting\n`Process.ChargeStub` appropriately (e.g. `locpsHar` with other files replacing Har\nwith XC, PS, ES and Tot)"
+    },
+    "IO.DumpFreq.DMM": {
+      "type": "integer",
+      "source": "source",
+      "default": "0"
+    },
+    "IO.DumpFreq.SCF": {
+      "type": "integer",
+      "source": "source",
+      "default": "0"
+    },
+    "IO.DumpFreq.SFcoeff": {
+      "type": "integer",
+      "source": "source",
+      "default": "0"
+    },
+    "IO.DumpHarPot": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flags to allow dumping of different local potentials (Hartree, XC, pseudopotential, electrostatic, total).\nOnly active when a static self-consistent run is chosen. (NB each flag must be set to true for output,\nsuch as `IO.DumpHarPot T` etc.)  Files can be converted to cube format as for charge density by setting\n`Process.ChargeStub` appropriately (e.g. `locpsHar` with other files replacing Har\nwith XC, PS, ES and Tot)"
+    },
+    "IO.DumpL": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Whether to write the auxiliary matrices L to file at each self-consistent steps"
+    },
+    "IO.DumpMatrices": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "IO.DumpPSPot": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flags to allow dumping of different local potentials (Hartree, XC, pseudopotential, electrostatic, total).\nOnly active when a static self-consistent run is chosen. (NB each flag must be set to true for output,\nsuch as `IO.DumpHarPot T` etc.)  Files can be converted to cube format as for charge density by setting\n`Process.ChargeStub` appropriately (e.g. `locpsHar` with other files replacing Har\nwith XC, PS, ES and Tot)"
+    },
+    "IO.DumpTotPot": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flags to allow dumping of different local potentials (Hartree, XC, pseudopotential, electrostatic, total).\nOnly active when a static self-consistent run is chosen. (NB each flag must be set to true for output,\nsuch as `IO.DumpHarPot T` etc.)  Files can be converted to cube format as for charge density by setting\n`Process.ChargeStub` appropriately (e.g. `locpsHar` with other files replacing Har\nwith XC, PS, ES and Tot)"
+    },
+    "IO.DumpXCPot": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flags to allow dumping of different local potentials (Hartree, XC, pseudopotential, electrostatic, total).\nOnly active when a static self-consistent run is chosen. (NB each flag must be set to true for output,\nsuch as `IO.DumpHarPot T` etc.)  Files can be converted to cube format as for charge density by setting\n`Process.ChargeStub` appropriately (e.g. `locpsHar` with other files replacing Har\nwith XC, PS, ES and Tot)"
+    },
+    "IO.FractionalAtomicCoords": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Specifies whether fractional or absolute (Cartesian) coordinates are used\nin the coordinate file"
+    },
+    "IO.InitAtomicDistance_max": {
+      "type": "real",
+      "source": "source",
+      "default": "50.0"
+    },
+    "IO.InitAtomicDistance_min": {
+      "type": "real",
+      "source": "source",
+      "default": "0.5"
+    },
+    "IO.Iprint": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "The amount of information printed out to the output file\nThe larger the value the more detailed the output is.\n\n- 0 Basic information about the system and the run\n- 1 Overview of the SCF cycle and atom movement\n- 2 More detail on SCF cycle, atom movement\n- 3 Extensive detail on SCF cycle, atom movement\n- 4 Details of energy breakdown\n- 5 Excessive output, only for developers debugging"
+    },
+    "IO.Iprint_basis": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Basis set"
+    },
+    "IO.Iprint_DM": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Density matrix"
+    },
+    "IO.Iprint_exx": {
+      "type": "integer",
+      "source": "source"
+    },
+    "IO.Iprint_gen": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "General (not covered by other areas)"
+    },
+    "IO.Iprint_index": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Indexing routines"
+    },
+    "IO.Iprint_init": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "The initialisation process"
+    },
+    "IO.Iprint_intgn": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Integration on the grid (not used at present)"
+    },
+    "IO.Iprint_mat": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Matrix operations"
+    },
+    "IO.Iprint_MD": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Molecular dynamics"
+    },
+    "IO.Iprint_MDdebug": {
+      "type": "integer",
+      "source": "source",
+      "default": "1"
+    },
+    "IO.Iprint_minE": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Energy minimisation"
+    },
+    "IO.Iprint_ops": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Creation of operators H and S"
+    },
+    "IO.Iprint_pseudo": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Pseudopotentials"
+    },
+    "IO.Iprint_SC": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Self-consistency"
+    },
+    "IO.Iprint_time": {
+      "type": "integer",
+      "source": "docs",
+      "doc": "Timing information"
+    },
+    "IO.MatrixFile.BinaryFormat": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "IO.MatrixFile.BinaryFormat.Dump": {
+      "type": "boolean",
+      "source": "source"
+    },
+    "IO.MatrixFile.BinaryFormat.Grab": {
+      "type": "boolean",
+      "source": "source"
+    },
+    "IO.MatrixFile.FileIndex": {
+      "type": "integer",
+      "source": "source",
+      "default": "0"
+    },
+    "IO.MatrixFile.RankFromZero": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "IO.max_wf_E": {
+      "type": "real",
+      "source": "docs",
+      "default": "0, or the top of the eigenspectrum for projected-DOS output",
+      "doc": "Upper energy limit, in Hartree, for wavefunction output when no explicit\nband list is active.  For ordinary `IO.outputWF` output, the default is\nzero.  When `IO.write_proj_DOS` is true, an omitted limit instead extends\nto the top of the eigenspectrum."
+    },
+    "IO.maxnoWF": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Number of explicitly selected bands whose wavefunction coefficients are\nwritten.  A positive value requires a `WaveFunctionsOut` block and takes\nprecedence over energy-range selection."
+    },
+    "IO.min_wf_E": {
+      "type": "real",
+      "source": "docs",
+      "default": "0, or the bottom of the eigenspectrum for projected-DOS output",
+      "doc": "Lower energy limit, in Hartree, for wavefunction output when no explicit\nband list is active.  For ordinary `IO.outputWF` output, the default is\nzero.  When `IO.write_proj_DOS` is true, an omitted limit instead extends\nto the bottom of the eigenspectrum."
+    },
+    "IO.OutputFile": {
+      "type": "string",
+      "source": "docs",
+      "default": "`Conquest_out`",
+      "doc": "Name for the main output file",
+      "length": 80
+    },
+    "IO.outputWF": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Writes wavefunction coefficients for post-processing.  This output is\navailable only for static diagonalisation calculations; CONQUEST disables\nit with a warning for O(N) or non-static calculations.  Bands must be\nselected either with `IO.maxnoWF` and a `WaveFunctionsOut` block or\nwith the `IO.min_wf_E` and `IO.max_wf_E` energy limits."
+    },
+    "IO.Partitions": {
+      "type": "string",
+      "source": "docs",
+      "default": "`make_prt.dat`",
+      "doc": "Name for file containing distribution of partitions over processors\n(generated by accompanying utilities)",
+      "length": 80
+    },
+    "IO.PdbAltLoc": {
+      "type": "string",
+      "source": "docs",
+      "default": "none",
+      "doc": "In case of PDB files with multiple locations selects an alternate location.\nValues: A, B, etc., as listed in the pdb file. Note that if the keyword is present\nin the input file but no value is given, only the parts of the system without\nany alternate location specification will be taken into account",
+      "length": 1
+    },
+    "IO.PdbIn": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Switches between the   coordinate file format (F) and PDB format (T)"
+    },
+    "IO.PdbOut": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Format of the output coordinate file. Writes a PDB file if set to T. In that\ncase, either the input must be in pdb format or a PDB “template” file needs to\nbe specified with `IO.PdbTemplate`."
+    },
+    "IO.PdbTemplate": {
+      "type": "string",
+      "source": "docs",
+      "default": "`IO.Coordinates` when `IO.PdbIn` is true; no template otherwise",
+      "doc": "A file used as a template for writing out coordinate files in the PDB format,\ni.e., the output file will contain the same information as the template, only\nthe atomic coordinates will be overwritten. If the input file is in PDB format,\nit will also be used as the template, although this can still be\noverwritten with this keyword",
+      "length": 80
+    },
+    "IO.TimeAllProcessors": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Specifies whether time information will be written for all processors or just\nfor the input/output process (the default)"
+    },
+    "IO.TimeFileRoot": {
+      "type": "string",
+      "source": "docs",
+      "default": "`time`",
+      "doc": "Root to be used in the time files, with an extension indicating the processor\nnumber, e.g. `.001`",
+      "length": 80
+    },
+    "IO.TimingOn": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Whether time information will be measured and written to output"
+    },
+    "IO.Title": {
+      "type": "string",
+      "source": "docs",
+      "default": "none",
+      "doc": "Title for calculation",
+      "length": 80
+    },
+    "IO.WFRangeRelative": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Interprets `IO.min_wf_E` and `IO.max_wf_E` relative to the Fermi level\nwhen true, and as absolute energies when false.  If ordinary\n`IO.outputWF` is requested without an explicit band list and both limits\nremain zero, the default relative range selects no range and CONQUEST\ndisables wavefunction output with a warning."
+    },
+    "IO.write_proj_DOS": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Writes the ordinary and overlap-scaled wavefunction coefficients required\nfor projected-DOS post-processing.  This option also enables wavefunction\noutput and is available only for static diagonalisation calculations."
+    },
+    "IO.WriteOutToASEFile": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "IO.WriteOutToFile": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Specifies whether the main output information is written to standard output\nor to a file"
+    },
+    "IO.WriteTimeFile": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Whether time files are written or not. This flag will be ignored if\n`IO.TimeAllProcessors` is true, in which case time files are always written."
+    },
+    "LFDTrialVector": {
+      "type": "block",
+      "source": "source"
+    },
+    "MD.BaroDebug": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Print detailed information about barostat and extended variables in `barostat.dat`"
+    },
+    "MD.Barostat": {
+      "type": "string",
+      "source": "docs",
+      "default": "none for NVE and NVT; pr for NPT",
+      "doc": "values: none/pr/mttk\n\nBarostat type. `pr` selects the Parrinello-Rahman implementation;\n`mttk` selects the Martyna-Tobias-Tuckerman-Klein implementation.\n\n`none`\n    No barostat (used for calculating pressure only)\n`pr`\n    Parrinello-Rahman (extended system) barostat\n`mttk`\n    Martyna-Tobias-Tuckerman-Klein extended-system barostat",
+      "options": [
+        "none",
+        "pr",
+        "mttk"
+      ],
+      "length": 20
+    },
+    "MD.BoxMass": {
+      "type": "real",
+      "source": "docs",
+      "default": "1",
+      "doc": "Mass of box for extended system formalism (MTTK barostats)"
+    },
+    "MD.BulkModulusEst": {
+      "type": "real",
+      "source": "docs",
+      "default": "100",
+      "doc": "Reserved bulk-modulus estimate. Version 1.6 reads and stores this value, but\nthe supported barostat algorithms do not use it."
+    },
+    "MD.CalculateXLMass": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Calculate the mass of the extended system components (thermostats, barostat)\nusing the MTTK formulae."
+    },
+    "MD.CellConstraint": {
+      "type": "string",
+      "source": "docs",
+      "default": "volume; changed to fixed when no barostat is active",
+      "doc": "values: fixed/volume/xyz\n\nControls the cell degrees of freedom used by the barostat. `volume` uses\none isotropic cell degree of freedom, preserving the cell shape. `xyz`\nallows the three orthorhombic cell lengths to change independently and is\nimplemented for the `pr` barostat. The `mttk` implementation is\nisotropic and should be used with `volume`. When no barostat is active,\nCONQUEST sets the constraint to `fixed`; use `MD.Barostat none` for\nfixed-cell dynamics.",
+      "options": [
+        "fixed",
+        "volume",
+        "xyz"
+      ],
+      "length": 20
+    },
+    "MD.CellNHC": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Use a separate Nosé-Hoover chain for thermostating the unit cell (NPT only)"
+    },
+    "MD.CellNHCMass": {
+      "type": "block",
+      "source": "docs",
+      "default": "1 1 1 1 1",
+      "doc": "<n1> <n2> <n3> ldots\nMasses of NHC heat baths for unit cell"
+    },
+    "MD.Ensemble": {
+      "type": "string",
+      "source": "docs",
+      "default": "nve",
+      "doc": "values: nve/nvt/npt\n\nThe molecular dynamics ensemble",
+      "options": [
+        "nve",
+        "nvt",
+        "npt"
+      ],
+      "length": 3
+    },
+    "MD.EquilPress": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0"
+    },
+    "MD.EquilSteps": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0",
+      "doc": "Number of initial equilibration steps. A positive value is retained only\nwhen `MD.Thermostat` is `svr`; otherwise CONQUEST issues a warning and\nresets it to zero."
+    },
+    "MD.FinalTemperature": {
+      "type": "real",
+      "source": "docs",
+      "default": "same as AtomMove.IonTemperature",
+      "doc": "Final temperature."
+    },
+    "MD.HeatFlux": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "MD.InitialTemperature": {
+      "type": "real",
+      "source": "docs",
+      "default": "same as AtomMove.IonTemperature",
+      "doc": "Initial temperature."
+    },
+    "MD.NHCMass": {
+      "type": "block",
+      "source": "docs",
+      "default": "1 1 1 1 1",
+      "doc": "<n1> <n2> <n3> ldots\nMasses of NHC heat baths"
+    },
+    "MD.nMTS": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "Number of time steps in inner loop of MTS scheme"
+    },
+    "MD.nNHC": {
+      "type": "integer",
+      "source": "docs",
+      "default": "5",
+      "doc": "Number of Nosé-Hoover thermostats in chain"
+    },
+    "MD.nYoshida": {
+      "type": "integer",
+      "source": "docs",
+      "default": "1",
+      "doc": "values: 1/3/5/7/15/25/125/625\n\nOrder of Yoshida-Suzuki integration",
+      "options": [
+        "1",
+        "3",
+        "5",
+        "7",
+        "15",
+        "25",
+        "125",
+        "625"
+      ]
+    },
+    "MD.PDrag": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Dimensionless strength of ad hoc damping applied to the cell/barostat\nvelocities and, when `MD.CellNHC` is true, the separate cell\nNose-Hoover-chain velocities. The internal damping factor also depends on\nthe timestep, `MD.tauP`, `MD.nMTS` and `MD.nYoshida`."
+    },
+    "MD.tauP": {
+      "type": "real",
+      "source": "docs",
+      "default": "100 times `AtomMove.Timestep`",
+      "doc": "Barostat coupling time in fs. It sets the barostat frequency when\n`MD.CalculateXLMass` is true."
+    },
+    "MD.tauPEquil": {
+      "type": "real",
+      "source": "source",
+      "default": "100.0"
+    },
+    "MD.tauT": {
+      "type": "real",
+      "source": "docs",
+      "default": "50 fs for SVR; 10 times `AtomMove.Timestep` for NHC",
+      "doc": "Thermostat coupling time in fs. For SVR this is a relaxation timescale; for\nNHC it sets the thermostat frequency when `MD.CalculateXLMass` is true."
+    },
+    "MD.tauTEquil": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0"
+    },
+    "MD.TDEP": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Dump data in a format readable by the Temperature Dependent Effective\nPotential (TDEP) code."
+    },
+    "MD.TDrag": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Dimensionless strength of ad hoc damping applied to the ionic\nNose-Hoover-chain velocities. The internal damping factor also depends on\nthe timestep, `MD.tauT`, `MD.nMTS` and `MD.nYoshida`."
+    },
+    "MD.ThermoDebug": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Print detailed information about thermostat and extended variables in `thermostat.dat`"
+    },
+    "MD.Thermostat": {
+      "type": "string",
+      "source": "docs",
+      "default": "none for NVE; nhc for NVT and NPT",
+      "doc": "values: none/nhc/svr\n\nThermostat type\n\n`none`\n    No thermostat (used for calculating temperature only)\n`nhc`\n    Nose-Hoover chain thermostat\n`svr`\n    Stochastic velocity rescaling",
+      "options": [
+        "none",
+        "nhc",
+        "svr"
+      ],
+      "length": 20
+    },
+    "MD.VariableTemperature": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Simulation with a variable temperature if .True."
+    },
+    "MD.VariableTemperatureMethod": {
+      "type": "string",
+      "source": "docs",
+      "default": "linear",
+      "doc": "Type of temperature profile. Only `linear` temperature profile is implemented.",
+      "length": 20
+    },
+    "MD.VariableTemperatureRate": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Change rate for the temperature. In units of K/fs.\nIf positive, heating. If negative, cooling."
+    },
+    "minE.DeltaSCF": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects delta SCF calculation"
+    },
+    "minE.EnergyTolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "1e-5",
+      "doc": "Fractional tolerance for energy on minimisation of support function coefficients"
+    },
+    "minE.ExpectedEnergyReduction": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "minE.GlobalTolerance": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T for molecular dynamics; F for other run types",
+      "doc": "Are the convergence criteria applied to minimisation summed over the whole\nsystem, or per atom?"
+    },
+    "minE.InitStep_paomin": {
+      "type": "real",
+      "source": "source",
+      "default": "5.0"
+    },
+    "minE.LTolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "1e-7",
+      "doc": "Tolerance on *residual* in O(N) minimisation"
+    },
+    "minE.MixedLSelfConsistent": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Determines whether or not to perform self-consistent cycle at the same time\nas energy minimisation with respect to L"
+    },
+    "minE.PreconditionBlips": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T when `minE.VaryBasis` is true; otherwise disabled",
+      "doc": "Should blip variation be pre-conditioned? Pre-conditioning is (at present)\nmore memory-intensive than it should be, but is efficient"
+    },
+    "minE.SCTolerance": {
+      "type": "real",
+      "source": "docs",
+      "default": "1e-6",
+      "doc": "Tolerance on *residual* in self-consistency"
+    },
+    "minE.SelfConsistent": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Determines whether or not self-consistency cycles are imposed between charge\ndensity and potential"
+    },
+    "minE.SupportVariations": {
+      "type": "integer",
+      "source": "docs",
+      "default": "10",
+      "doc": "Maximum number of support-function iterations"
+    },
+    "minE.VaryBasis": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Chooses whether or not basis coefficients should be varied to minimise the\ntotal energy"
+    },
+    "MM.UseGemm": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Multisite.LFD": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "Multisite.LFD.ChemP": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "Multisite.LFD.kT": {
+      "type": "real",
+      "source": "source",
+      "default": "0.1"
+    },
+    "Multisite.LFD.Min.MaxIteration": {
+      "type": "integer",
+      "source": "source",
+      "default": "50"
+    },
+    "Multisite.LFD.Min.ThreshD": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0e-6"
+    },
+    "Multisite.LFD.Min.ThreshE": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0e-6"
+    },
+    "Multisite.LFD.Min.ThreshEnergyRise": {
+      "type": "real",
+      "source": "source"
+    },
+    "Multisite.LFD.MixLFDSCF": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "Multisite.LFD.NonSCF": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Multisite.LFD.ReadTVEC": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Multisite.LFD.UpdateWithAtomicDensity": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "Multisite.LFD.UseChemPsub": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "Multisite.nonminimal": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Multisite.nonminimal.offset": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "Multisite.Smear": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "Multisite.Smear.Center": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "Multisite.Smear.FunctionType": {
+      "type": "integer",
+      "source": "source",
+      "default": "1"
+    },
+    "Multisite.Smear.Shift": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "Multisite.Smear.Width": {
+      "type": "real",
+      "source": "source",
+      "default": "0.1"
+    },
+    "NeutralAtom.ProjectorNumbers": {
+      "type": "block",
+      "source": "source"
+    },
+    "pDOS_atoms": {
+      "type": "block",
+      "source": "post-processing"
+    },
+    "pDOSAxes": {
+      "type": "block",
+      "source": "post-processing"
+    },
+    "pDOSAxisAngle": {
+      "type": "block",
+      "source": "post-processing"
+    },
+    "pDOSEuler": {
+      "type": "block",
+      "source": "post-processing"
+    },
+    "pDOSNeighbours": {
+      "type": "block",
+      "source": "post-processing"
+    },
+    "Process.BandStrucAxis": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 1,
+      "default": "n"
+    },
+    "Process.ChargeStub": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 80,
+      "default": "chden"
+    },
+    "Process.CoordFormat": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 3,
+      "default": "xyz"
+    },
+    "Process.Coordinates": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 80
+    },
+    "Process.ExpandRange": {
+      "type": "boolean",
+      "source": "post-processing"
+    },
+    "Process.Job": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 3,
+      "default": "pos"
+    },
+    "Process.max_DOS_E": {
+      "type": "real",
+      "source": "post-processing"
+    },
+    "Process.max_wf_E": {
+      "type": "real",
+      "source": "post-processing"
+    },
+    "Process.MaxZ": {
+      "type": "real",
+      "source": "post-processing"
+    },
+    "Process.min_DOS_E": {
+      "type": "real",
+      "source": "post-processing"
+    },
+    "Process.min_wf_E": {
+      "type": "real",
+      "source": "post-processing"
+    },
+    "Process.MinZ": {
+      "type": "real",
+      "source": "post-processing",
+      "default": "0.0"
+    },
+    "Process.n_atoms_pDOS": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "0"
+    },
+    "Process.n_DOS": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1001"
+    },
+    "Process.noWF": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "0"
+    },
+    "Process.OutputFormat": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 4,
+      "default": "cube"
+    },
+    "Process.outputWF_by_kpoint": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.outputWF_real": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.pDOS_l_resolved": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.pDOS_lm_resolved": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.RepeatX": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1"
+    },
+    "Process.RepeatY": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1"
+    },
+    "Process.RepeatZ": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1"
+    },
+    "Process.RootFile": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 50
+    },
+    "Process.RotatePDOS": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.RotatePDOS.NumAtoms": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1"
+    },
+    "Process.RotatePDOSAngle": {
+      "type": "string",
+      "source": "post-processing",
+      "length": 7,
+      "default": "deg"
+    },
+    "Process.RotatePDOSDebug": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.RotatePDOSMode": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "0"
+    },
+    "Process.SampleX": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1"
+    },
+    "Process.SampleY": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1"
+    },
+    "Process.SampleZ": {
+      "type": "integer",
+      "source": "post-processing",
+      "default": "1"
+    },
+    "Process.sigma_DOS": {
+      "type": "real",
+      "source": "post-processing",
+      "default": "0.001"
+    },
+    "Process.TotalIntegratedDOS": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.WFRangeRelative": {
+      "type": "boolean",
+      "source": "post-processing"
+    },
+    "Process.WriteForces": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "Process.WriteSpinMoments": {
+      "type": "boolean",
+      "source": "post-processing",
+      "default": "F"
+    },
+    "RigidBonds.File": {
+      "type": "string",
+      "source": "source",
+      "length": 20,
+      "default": "constraint.aux"
+    },
+    "RigidBonds.MaxIterRATTLE": {
+      "type": "integer",
+      "source": "source"
+    },
+    "RigidBonds.MaxIterSHAKE": {
+      "type": "integer",
+      "source": "source",
+      "default": "500"
+    },
+    "RigidBonds.NumberOfGroups": {
+      "type": "integer",
+      "source": "source",
+      "default": "0"
+    },
+    "RigidBonds.RATTLETol": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0E-10"
+    },
+    "RigidBonds.SearchRange": {
+      "type": "real",
+      "source": "source",
+      "default": "9.448629943"
+    },
+    "RigidBonds.SHAKETol": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0E-8"
+    },
+    "RigidBondsGroups": {
+      "type": "block",
+      "source": "source"
+    },
+    "SC.AbsResidual": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "SC.AbsResidual.Fractional": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "SC.BeckeAtomicRadii": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "SC.BeckeWeights": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "SC.ContinueOnSCFail": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "SC.DiscontinuityLocation": {
+      "type": "real",
+      "source": "source"
+    },
+    "SC.KerkerFactor": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.1",
+      "doc": "Wave-vector magnitude used in Kerker preconditioning, it is q_0 from\nthe factor q^2 / (q^2 + q_0^2)"
+    },
+    "SC.KerkerPreCondition": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flag determining if Kerker precondition is to be used."
+    },
+    "SC.LateStageReset": {
+      "type": "integer",
+      "source": "docs",
+      "default": "5",
+      "doc": "If using GR-Pulay, how often is residual calculated fully (rather than interpolated) ?"
+    },
+    "SC.LinearMixingEnd": {
+      "type": "real",
+      "source": "docs",
+      "default": "`minE.SCTolerance` multiplied by 1e-4",
+      "doc": "Tolerance for end of Pulay mixing"
+    },
+    "SC.LinearMixingFactor": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.5",
+      "doc": "Amount of output charge density which is mixed into new charge"
+    },
+    "SC.LinearMixingFactor_SpinDown": {
+      "type": "real",
+      "source": "docs",
+      "default": "value of **SC.LinearMixingFactor**",
+      "doc": "Amount of output charge density which is mixed into new charge for spin down channel."
+    },
+    "SC.LinearMixingSC": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Should Pulay mixing be used? It is recommended that this is always used"
+    },
+    "SC.MakeInitialChargeFromK": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T when `General.LoadDM` is true; F otherwise",
+      "doc": "Flag determining whether initial charge is made from the density matrix\n\nThis option is disabled if `General.LoadDM` is false."
+    },
+    "SC.MaxEarly": {
+      "type": "integer",
+      "source": "docs",
+      "default": "3",
+      "doc": "Maximum early-stage iterations"
+    },
+    "SC.MaxIters": {
+      "type": "integer",
+      "source": "docs",
+      "default": "50",
+      "doc": "Maximum self-consistency iterations"
+    },
+    "SC.MaxPulay": {
+      "type": "integer",
+      "source": "docs",
+      "default": "5",
+      "doc": "Number of iterations stored and mixed during Pulay mixing"
+    },
+    "SC.MetricFactor": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.1",
+      "doc": "Wave-vector magnitude used by wave-dependent metric method, it is q_1\nfrom the factor (q^2 + q_1^2) / q^2."
+    },
+    "SC.MinIters": {
+      "type": "integer",
+      "source": "source",
+      "default": "0"
+    },
+    "SC.OutputAveragePotential": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "SC.ResetDensOnAtomMove": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "SC.SurfaceDipoleCorrection": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F"
+    },
+    "SC.SurfaceDipoleInternal": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T"
+    },
+    "SC.SurfaceNormal": {
+      "type": "string",
+      "source": "source",
+      "length": 1,
+      "default": "z"
+    },
+    "SC.Threshold.Reset": {
+      "type": "real",
+      "source": "source",
+      "default": "0.1"
+    },
+    "SC.WaveDependentMetric": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Flag determining if wave-dependent metric is to be used in Pulay mixing."
+    },
+    "Spin.FixSpin": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Determines if spin populations are to be fixed. Only used if\n`Spin.SpinPolarised` is true."
+    },
+    "Spin.Magn": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0"
+    },
+    "Spin.NeDN": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Total number of electrons in spin down channel at start of calculation."
+    },
+    "Spin.NeUP": {
+      "type": "real",
+      "source": "docs",
+      "default": "0.0",
+      "doc": "Total number of electrons in spin up channel at start of calculation."
+    },
+    "Spin.SpinPolarised": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Determines if the calculation is spin polarised (collinear) or non-spin polarised."
+    },
+    "STM.BiasVoltage": {
+      "type": "real",
+      "source": "post-processing",
+      "default": "0.0"
+    },
+    "STM.FermiOffset": {
+      "type": "real",
+      "source": "post-processing",
+      "default": "0.0"
+    },
+    "STM.Sigma": {
+      "type": "real",
+      "source": "post-processing",
+      "default": "0.001"
+    },
+    "vdWDFT.LDAFunctionalType": {
+      "type": "integer",
+      "source": "docs",
+      "default": "3",
+      "doc": "Selects LDA functional to use with vdW-DF"
+    },
+    "WaveFunctionsOut": {
+      "type": "block",
+      "source": "docs",
+      "default": "none; required when `IO.maxnoWF` is positive",
+      "doc": "Lists the band numbers to output when `IO.maxnoWF` is positive.  The\nblock must contain at least `IO.maxnoWF` entries, one band number per\nentry."
+    },
+    "WaveFunctionsProcess": {
+      "type": "block",
+      "source": "post-processing"
+    },
+    "XL.Dissipation": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects the addition of dissipative force"
+    },
+    "XL.Integrator": {
+      "type": "string",
+      "source": "docs",
+      "default": "velocityVerlet",
+      "doc": "Selects the Verlet method or velocity Verlet method",
+      "length": 20
+    },
+    "XL.Kappa": {
+      "type": "real",
+      "source": "docs",
+      "default": "2.0",
+      "doc": "Value of kappa"
+    },
+    "XL.LoadX": {
+      "type": "boolean",
+      "source": "source"
+    },
+    "XL.MaxDissipation": {
+      "type": "integer",
+      "source": "docs",
+      "default": "5",
+      "doc": "Order of dissipative force term"
+    },
+    "XL.PropagateL": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "F",
+      "doc": "Selects the propagation of L matrix in XL-BOMD (inappropriate)"
+    },
+    "XL.PropagateX": {
+      "type": "boolean",
+      "source": "docs",
+      "default": "T",
+      "doc": "Selects the propagation of LS in XL-BOMD"
+    },
+    "XL.ResetFreq": {
+      "type": "integer",
+      "source": "docs",
+      "default": "0 (no reset)",
+      "doc": "Frequency to reset the propagation of X matrix in XL-BOMD"
+    }
+  }
+}
