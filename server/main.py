@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-
-from conquest_lsp.diagnostics import ERROR
-from conquest_lsp.server import Server, Workspace, path_to_uri
+from conquest_lsp.char import path_to_uri
+from conquest_lsp.globals import ERROR
+from conquest_lsp.server import Server, Workspace 
 from conquest_lsp.tags import TagDatabase
 
 LEVELS = {1: "error", 2: "warning", 3: "info", 4: "hint"}
