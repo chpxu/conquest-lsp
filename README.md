@@ -28,15 +28,21 @@ This plugin also features limited coordinate file detection. Since there is no s
   lazy = false, -- needed for filetype detection
 },
 ```
+
+Alternatively, you can clone the repo somewhere and then use it directly, see [Configuration][#configuration] below. I will produce a proper binary soon. 
+
+
 ### Emacs 
 
-TODO 
+Requires Emacs 29.1 or later (for Eglot support). Recommended stuff:
+- Syntax highlighting: [Flymake](https://www.gnu.org/software/emacs/manual/html_node/emacs/Flymake.html)
+- Diagnostics: [Eldoc](https://www.gnu.org/software/emacs/manual/html_node/emacs/Programming-Language-Doc.html) with [markdown-mode](https://github.com/jrblevin/markdown-mode)
+- Completion: [corfu](https://github.com/minad/corfu) or [company](https://company-mode.github.io/)
 
 ## Configuration
 
 Because the format specification is fixed, this plugin works out of the box. This plugin searches for specific tags from the docs and CONQUEST code.
 
-The following config is only used for testing.
 
 ```lua
 vim.lsp.config("conquest", {
@@ -50,3 +56,21 @@ If you name your subsequent input files the same way, e.g. for high-throughput c
 ```
 vim.filetype.add { filename = { ["coords.dat"] = "conquest_coords" } }
 ```
+
+### Emacs 
+
+Add this to your `init.el` or appropriate
+```el 
+(add-to-list 'load-path "~/path/to/conquest.nvim/emacs")
+(require 'conquest-mode)
+
+(setq conquest-server-command
+      (list "python3" (expand-file-name "~/path/to/conquest.nvim/server/main.py")))
+
+(add-hook 'conquest-mode-hook #'eglot-ensure)
+(add-hook 'conquest-coords-mode-hook #'eglot-ensure)
+```
+
+
+
+
