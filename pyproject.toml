@@ -1,6 +1,6 @@
 [project]
 name = "conquest-lsp"
-version = "0.3.0"
+version = "0.1.0"
 authors = [{ name = "Chung", email = "dev.chpxu@outlook.com" }]
 description = "LSP and syntax highlighter for the linear scaling DFT program, CONQUEST."
 readme = "README.md"
@@ -78,7 +78,6 @@ force-exclude = '''
   | .*_pb2.py
   | .nix*
   | _nix*
-  | conquest2a/elements\.txt$
 )
 '''
 

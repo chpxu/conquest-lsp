@@ -78,7 +78,7 @@ def complete_input(doc: InputFile, db: TagDatabase, folder: Path | None, line: i
                 if snippets:
                     fields["snippet"] = f"%block {name}\n$0\n%endblock"
                 items.append(item(f"%block {name}", KIND_STRUCT, start, **fields))
-        # After "minE." only offer minE.*; clients filter on the part after the dot
+        # After "minE." only offer minE.*; 
         space = typed[: typed.rfind(".") + 1]
         for tag in db.tags.values():
             if tag.is_block or tag.per_species != bool(block) or not tag.name.lower().startswith(space):

@@ -1,5 +1,5 @@
 from __future__ import annotations
-
+import re
 from dataclasses import dataclass
 from typing import TypedDict
 
@@ -37,3 +37,18 @@ class Rows(TypedDict, total=False):
     times: int
     plus: int
     exact: bool
+
+
+TOLERANCE = 1.0e-8
+TOKEN_CHARS = set("$%&*+-./@^_~")
+COMMENT_CHARS = set("#!;")
+QUOTES = set("\"'`")
+MAX_LINE = 256
+
+INTEGER = re.compile(r"[+-]?\d+")
+REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([edq][+-]?\d+|[+-]\d+)?", re.I)
+TRUE = {"t", "true", ".true.", "y", "yes"}
+FALSE = {"f", "false", ".false.", "n", "no"}
+LOGICAL = re.compile(r"\.?[tf][a-z]*\.?", re.I)
+
+

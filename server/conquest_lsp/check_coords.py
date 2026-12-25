@@ -5,12 +5,10 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-from .globals import Diagnostic, ERROR, WARNING 
+from .globals import Diagnostic, ERROR, WARNING, TOLERANCE, LOGICAL 
 from .diagnostics import check_columns, count
 from .parser import split_lines, split_row, to_integer, to_real
 
-TOLERANCE = 1.0e-8
-LOGICAL = re.compile(r"\.?[tf][a-z]*\.?", re.I)
 AXES = "xyz"
 VECTOR = [{"name": n, "type": "real"} for n in AXES]
 ATOM = [

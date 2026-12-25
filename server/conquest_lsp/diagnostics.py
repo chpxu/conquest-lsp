@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from .parser import INTEGER, REAL, Token
-from .globals import Diagnostic, Column, ERROR, WARNING, INFORMATION, HINT
+from .parser import Token
+from .globals import Diagnostic, Column, ERROR, WARNING, INTEGER, REAL
 
 def count(number: int, noun: str) -> str:
     return f"{number} {noun}" + ("" if number == 1 else "s")

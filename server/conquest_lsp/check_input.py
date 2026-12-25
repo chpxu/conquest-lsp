@@ -4,10 +4,10 @@ from pathlib import Path
 from typing import Callable
 
 from .check_coords import CoordContext, check_coords
-from .diagnostics import ERROR, WARNING, Diagnostic, check_columns, count, value_problem
-from .parser import MAX_LINE,Token,  Block, Entry, InputFile, to_boolean, to_integer
+from .diagnostics import check_columns, count, value_problem
+from .parser import Token,  Block, Entry, InputFile, to_boolean, to_integer
 from .tags import Tag, TagDatabase
-
+from .globals import ERROR, WARNING, Diagnostic,MAX_LINE
 GROUP_COLUMNS = [{"name": "atom", "type": "integer", "doc": "atom number"}]
 SPECIES_BLOCK, TABLE_BLOCK, GROUP_BLOCK, UNKNOWN_BLOCK = "species", "table", "group", "unknown"
 

@@ -2,18 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-
-TOKEN_CHARS = set("$%&*+-./@^_~")
-COMMENT_CHARS = set("#!;")
-QUOTES = set("\"'`")
-MAX_LINE = 256
-
-INTEGER = re.compile(r"[+-]?\d+")
-REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([edq][+-]?\d+|[+-]\d+)?", re.I)
-TRUE = {"t", "true", ".true.", "y", "yes"}
-FALSE = {"f", "false", ".false.", "n", "no"}
-
-
+from .globals import TOKEN_CHARS, COMMENT_CHARS, QUOTES, NTEGER, REAL, TRUE, FALSE
 @dataclass
 class Token:
     text: str
