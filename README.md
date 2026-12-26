@@ -1,6 +1,6 @@
-# conquest.nvim
+# conquest-lsp
 
-A Python3 LSP and syntax highlighter for input files of the large-scale DFT software [CONQUEST](https://github.com/OrderN/CONQUEST-release) for Neovim 0.11+. This includes: `Conquest_input` and CONQUEST coordinate files.
+A Python3 LSP and syntax highlighter for input files of the large-scale DFT software [CONQUEST](https://github.com/OrderN/CONQUEST-release) for Neovim 0.11+ and Emacs 29.1+. This includes: `Conquest_input` and CONQUEST coordinate files.
 
 It features
 
@@ -24,7 +24,7 @@ This plugin also features limited coordinate file detection. Since there is no s
 
 ```lua
 {
-  "chpxu/conquest.nvim",
+  "chpxu/conquest-lsp",
   lazy = false, -- needed for filetype detection
 },
 ```
@@ -46,7 +46,7 @@ Because the format specification is fixed, this plugin works out of the box. Thi
 
 ```lua
 vim.lsp.config("conquest", {
-  cmd = { "/path/to/python3", "/path/to/conquest.nvim/server/main.py" }, 
+  cmd = { "/path/to/python3", "/path/to/conquest-lsp/server/main.py" }, 
   init_options = { extraTags = { "~/my_tags.json" } }, -- see JSON files for the format
 })
 ```
