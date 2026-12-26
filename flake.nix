@@ -37,6 +37,7 @@
         ];
         perSystem =
           {
+            self',
             config,
             pkgs,
             system,
@@ -56,12 +57,17 @@
                 config = { };
               };
             };
-            imports = [ userConfig ]; # settings from config.nix defined by user
+            imports = [ userConfig ];
+            packages.conquest-lsp = pkgs.callPackage ./package.nix { };
+            packages.default = self'.packages.conquest-lsp;
+            checks.conquest-lsp = self'.packages.conquest-lsp;
             devshells.default = {
               devshell.startup.git-hooks.text = config.pre-commit.installationScript;
               packages = [
                 config.treefmt.build.wrapper
-                config.pre-commit.settings.package # gives you the `pre-commit` command
+                config.pre-commit.settings.package
+                self'.packages.conquest-lsp
+                pkgs.python3Packages.hatchling
               ]
               ++ config.pre-commit.settings.enabledPackages;
             };

@@ -1,0 +1,24 @@
+IO.Coordinates coords.dat
+Grid.GridCutoff 50
+Grid.GridCutoff 100
+minE_SCTolerance 1e-6
+minESCTolerance 1e-6
+Diag.MPMeshX 2.5
+SC.MaxIters 50 steps
+AtomMove.TypeOfRun relax
+MD.Ensemble NVT
+Diag.MPMesh maybe
+IO.FractionalCoordinates T
+General.NumberOfSpecies 2
+%block ChemicalSpeciesLabel
+1 28.086 Si # silicon
+2 1.008 H
+%endblock
+%block DFTplusU
+3 3 2 0.0772
+%endblock
+%block Si
+Atom.SpinNeUp two
+%endblock
+Atom.SpinNeDn 1.0
+%block Oxygen

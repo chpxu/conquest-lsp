@@ -8,7 +8,6 @@ import threading
 import traceback
 from pathlib import Path
 from typing import Any, BinaryIO, Callable
-from . import __version__
 from .check_coords import CoordContext, check_coords
 from .check_input import InputChecker, coord_context, coord_path
 from .diagnostics import Diagnostic
@@ -109,7 +108,10 @@ class Server:
                     if name.strip().lower() == "content-length":
                         length = int(value)
                 if length is not None:
-                    self.inbox.put(json.loads(self.reader.read(length)))
+                    message = json.loads(self.reader.read(length))
+                    self.inbox.put(message)
+                    if message.get("method") == "exit":
+                        return        
         except Exception:
             traceback.print_exc(file=sys.stderr)
         finally:
@@ -168,7 +170,7 @@ class Server:
                 "completionProvider": {"triggerCharacters": [".", "%", " "]},
                 "hoverProvider": True,
             },
-            "serverInfo": {"name": "conquest-lsp", "version": __version__},
+            "serverInfo": {"name": "conquest-lsp", "version": "0.1.0"},
         }
 
     def on_shutdown(self, _params: dict[str, Any]) -> None:

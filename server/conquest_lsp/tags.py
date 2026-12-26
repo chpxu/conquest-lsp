@@ -4,10 +4,10 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-
-from .globals import Rows, Column, ColumnBase
-DATA = Path(__file__).resolve().parents[2] / "data"
-
+from importlib.resources import files
+from .globals import Rows, Column 
+BUNDLED = files(__package__) / "data"
+DATA = BUNDLED if BUNDLED.is_dir() else Path(__file__).resolve().parents[2] / "data"
 
 class Tag:
     """

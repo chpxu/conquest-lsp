@@ -1,0 +1,27 @@
+# Bulk iron with DFT+U
+IO.Title Bulk Fe; test
+IO.Coordinates bccFe.in
+AtomMove.TypeOfRun static   # single point
+Grid.GridCutoff 100
+minE.SCTolerance 1.0d-6
+DM.SolutionMethod diagon
+Diag.MPMesh .true.
+Diag.MPMeshX 3
+Spin.SpinPolarised T
+DM.DFTplusU T
+IO.Iprint_SC 2
+DM.L_range 16.0
+
+%block DFTplusU
+1 3 2 1 0.0772
+%endblock
+
+General.NumberOfSpecies 1
+%block ChemicalSpeciesLabel
+ 1 55.845 Fe
+%endblock ChemicalSpeciesLabel
+
+%block Fe
+Atom.SpinNeUp 9
+Atom.SpinNeDn 7
+%endblock

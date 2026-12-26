@@ -2,14 +2,23 @@
 
 ;; Package-Requires: ((emacs "29.1"))
 
+;;; Commentary:
+
+;; Highlighting, file detection and language server setup for CONQUEST input
+;; files.  To start the server, add one of these to your init file:
+;;
+;;   (add-hook 'conquest-mode-hook #'eglot-ensure)
+;;   (add-hook 'conquest-coords-mode-hook #'eglot-ensure)
+;;
+;; or #'lsp-deferred for lsp-mode.
+
 ;;; Code:
 
 (defgroup conquest nil
   "Editing CONQUEST input files."
   :group 'languages)
 
-(defcustom conquest-server-command
-  (list "python3" (expand-file-name "~/path/to/conquest.nvim/server/main.py"))
+(defcustom conquest-server-command '("conquest-lsp")
   "Command that starts the CONQUEST language server."
   :type '(repeat string))
 
@@ -110,7 +119,7 @@
                (cons '(conquest-mode conquest-coords-mode)
                      (lambda (&rest _) conquest-server-command))))
 
-;; lsp-mode configuration conditional if eglot is not used
+;; Also register with lsp-mode, if it is loaded
 (defvar lsp-language-id-configuration)
 (declare-function lsp-register-client "lsp-mode")
 (declare-function make-lsp-client "lsp-mode")
@@ -125,3 +134,4 @@
     :server-id 'conquest-lsp)))
 
 (provide 'conquest-mode)
+;;; conquest-mode.el ends here

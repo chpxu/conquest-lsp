@@ -71,7 +71,7 @@ module = ["nest_asyncio.*", "requests.*"]
 
 [tool.black]
 line-length = 100
-target-version = ['py310' 'py311', 'py312', 'py313', 'py314']
+target-version = ['py310', 'py311', 'py312', 'py313', 'py314']
 force-exclude = '''
 (
    ^/.*_pb2\.py$
@@ -84,9 +84,15 @@ force-exclude = '''
 [build-system]
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
+[project.scripts]
+conquest-lsp = "conquest_lsp.__main__:main"
 
 [tool.hatch.build.targets.sdist]
-packages = ["conquest-lsp"]
+packages = ["server/conquest_lsp"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["conquest-lsp"]
+packages = ["server/conquest_lsp"]
+
+
+[tool.hatch.build.targets.wheel.force-include]
+"data" = "conquest_lsp/data"

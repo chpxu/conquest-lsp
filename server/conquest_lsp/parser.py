@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from .globals import TOKEN_CHARS, COMMENT_CHARS, QUOTES, NTEGER, REAL, TRUE, FALSE
+from .globals import TOKEN_CHARS, COMMENT_CHARS, QUOTES, INTEGER, REAL, TRUE, FALSE
 @dataclass
 class Token:
     text: str

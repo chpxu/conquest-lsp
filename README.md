@@ -45,11 +45,29 @@ Because the format specification is fixed, this plugin works out of the box. Thi
 
 
 ```lua
+
 vim.lsp.config("conquest", {
-  cmd = { "/path/to/python3", "/path/to/conquest-lsp/server/main.py" }, 
-  init_options = { extraTags = { "~/my_tags.json" } }, -- see JSON files for the format
+  init_options = { extraTags = { "~/my_tags.json" } }
 })
+
+-- Do this if you have issues with PATH or want to use directly from a cloned repo:
+--vim.lsp.config("conquest", { cmd = { "/path/to/conquest-lsp" } })
+
 ```
+An example `my_tags.json` looks like:
+
+```json 
+{
+  "tags": {
+    "My.NewTag": {
+      "type": "real",
+      "default": "0.5",
+      "doc": "Description shown on hover."
+    }
+  }
+
+```
+
 
 If you name your subsequent input files the same way, e.g. for high-throughput computing, you can also fix specific file names as coordinate files:
 
@@ -59,18 +77,30 @@ vim.filetype.add { filename = { ["coords.dat"] = "conquest_coords" } }
 
 ### Emacs 
 
-Add this to your `init.el` or appropriate
+Copy `emacs/conquest-mode.el` to your Emacs config. Then add this to your `init.el` or appropriate:
 ```el 
-(add-to-list 'load-path "~/path/to/conquest.nvim/emacs")
+(add-to-list 'load-path "~/path/to/conquest-lsp/emacs")
 (require 'conquest-mode)
-
-(setq conquest-server-command
-      (list "python3" (expand-file-name "~/path/to/conquest.nvim/server/main.py")))
 
 (add-hook 'conquest-mode-hook #'eglot-ensure)
 (add-hook 'conquest-coords-mode-hook #'eglot-ensure)
 ```
+If you use `lsp-mode` instead, replace `#'eglot-ensure` with `#'lsp-deferred` in both lines above.
 
 
+## Development 
 
+Development is done primarily on NixOS. The default devShell exposes the built `conquest-lsp` package as well as generic Nix-related stuff I have built as part of my [`devflake`](https://github.com/chpxu/development-flake).
+```sh 
+nix develop 
+nix flake check # Runs check and unit tests
+vim -Nu NONE -es -S tests/test_vim.vim   # detection and highlighting tests for n/vim
+```
 
+Current information on tags and blocks is extracted from the [CONQUEST docs and code](https://conquest.readthedocs.io). This can be updated by running:
+```sh 
+git clone https://github.com/OrderN/CONQUEST-release # clone or pull if you haven't already
+python3 tools/generate_tags.py /path/to/CONQUEST-release # updates data/tags.json
+```
+
+Open a PR with your changes!
