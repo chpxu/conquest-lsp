@@ -3,18 +3,29 @@ from __future__ import annotations
 from .parser import Token
 from .globals import Diagnostic, Column, ERROR, WARNING, INTEGER, REAL
 
+
 def count(number: int, noun: str) -> str:
     return f"{number} {noun}" + ("" if number == 1 else "s")
 
 
-def check_columns(line: int, row: list[Token], columns: list[Column], what: str) -> list[Diagnostic]:
+def check_columns(
+    line: int, row: list[Token], columns: list[Column], what: str
+) -> list[Diagnostic]:
     found: list[Diagnostic] = []
     needed = [c for c in columns if not c.get("optional")]
-    layout = " ".join(c["name"] for c in needed) + (" ..." if columns[-1].get("repeat") else "")
+    layout = " ".join(c["name"] for c in needed) + (
+        " ..." if columns[-1].get("repeat") else ""
+    )
     if len(row) < len(needed):
         found.append(
-            Diagnostic(line, row[0].start, row[-1].end, ERROR,
-                       f"{what}: expected {count(len(needed), 'column')} ({layout}), found {len(row)}", "columns")
+            Diagnostic(
+                line,
+                row[0].start,
+                row[-1].end,
+                ERROR,
+                f"{what}: expected {count(len(needed), 'column')} ({layout}), found {len(row)}",
+                "columns",
+            )
         )
         return found  # the values cannot be matched to columns
 
@@ -24,16 +35,30 @@ def check_columns(line: int, row: list[Token], columns: list[Column], what: str)
                 column = columns[-1]
             else:
                 found.append(
-                    Diagnostic(line, token.start, row[-1].end, WARNING,
-                               f"{what}: extra columns are ignored (expected {layout})", "columns")
+                    Diagnostic(
+                        line,
+                        token.start,
+                        row[-1].end,
+                        WARNING,
+                        f"{what}: extra columns are ignored (expected {layout})",
+                        "columns",
+                    )
                 )
                 break
         else:
             column = columns[i]
         problem = value_problem(token.text, column["type"])
         if problem:
-            found.append(Diagnostic(line, token.start, token.end, ERROR,
-                                    f"{what}: {column['name']} must be {problem}", "type"))
+            found.append(
+                Diagnostic(
+                    line,
+                    token.start,
+                    token.end,
+                    ERROR,
+                    f"{what}: {column['name']} must be {problem}",
+                    "type",
+                )
+            )
     return found
 
 

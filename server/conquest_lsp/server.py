@@ -14,21 +14,28 @@ from .diagnostics import Diagnostic
 from .features import complete_input, describe, detail, hover_coords, hover_input
 from .parser import InputFile, parse_input, split_lines
 from .tags import TagDatabase
-from .char import uri_to_path, to_utf16, from_utf16  
+from .char import uri_to_path, to_utf16, from_utf16
+
 MAX_DIAGNOSTICS = 200
 INPUT_NAME = "conquest_input"
-class Workspace:
 
+
+class Workspace:
     def __init__(self, db: TagDatabase):
         self.db: TagDatabase = db
-        self.open: dict[str, tuple[str, str]] = {}  
+        self.open: dict[str, tuple[str, str]] = {}
+
     def read(self, path: Path) -> str | None:
         path = Path(os.path.abspath(path))
         for uri, (_, text) in self.open.items():
             if uri_to_path(uri) == path:
                 return text
         try:
-            return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+            return (
+                path.read_text(encoding="utf-8", errors="replace")
+                if path.is_file()
+                else None
+            )
         except OSError:
             return None
 
@@ -43,12 +50,16 @@ class Workspace:
         """The Conquest_input that names this coordinate file."""
         fallback = None
         for folder in (path.parent, path.parent.parent):
-            names = {p for p in map(uri_to_path, self.open) if p and p.parent == folder}  # perhaps not saved yet
+            names = {
+                p for p in map(uri_to_path, self.open) if p and p.parent == folder
+            }  # perhaps not saved yet
             try:
                 names.update(folder.iterdir())
             except OSError:
                 pass
-            for candidate in sorted(p for p in names if p.name.lower().startswith(INPUT_NAME)):
+            for candidate in sorted(
+                p for p in names if p.name.lower().startswith(INPUT_NAME)
+            ):
                 text = self.read(candidate)
                 if text is None:
                     continue
@@ -68,7 +79,9 @@ class Workspace:
         text = self.open[uri][1]
         path = uri_to_path(uri)
         if self.is_input(uri):
-            found = InputChecker(parse_input(text), self.db, path.parent if path else None, self.read).run()
+            found = InputChecker(
+                parse_input(text), self.db, path.parent if path else None, self.read
+            ).run()
         else:
             found = check_coords(text, self.context(path))
         return sorted(found, key=lambda d: (d.line, d.start))
@@ -76,8 +89,8 @@ class Workspace:
 
 class Server:
     def __init__(self, reader: BinaryIO, writer: BinaryIO):
-        self.reader: BinaryIO = reader 
-        self.writer: BinaryIO =writer
+        self.reader: BinaryIO = reader
+        self.writer: BinaryIO = writer
         self.inbox: queue.Queue[dict[str, Any] | None] = queue.Queue()
         self.workspace = Workspace(TagDatabase())
         self.snippets: bool = False
@@ -111,14 +124,16 @@ class Server:
                     message = json.loads(self.reader.read(length))
                     self.inbox.put(message)
                     if message.get("method") == "exit":
-                        return        
+                        return
         except Exception:
             traceback.print_exc(file=sys.stderr)
         finally:
             self.inbox.put(None)
 
     def send(self, message: dict[str, Any]) -> None:
-        body = json.dumps({"jsonrpc": "2.0", **message}, ensure_ascii=False).encode("utf-8")
+        body = json.dumps({"jsonrpc": "2.0", **message}, ensure_ascii=False).encode(
+            "utf-8"
+        )
         _ = self.writer.write(b"Content-Length: %d\r\n\r\n" % len(body) + body)
         self.writer.flush()
 
@@ -141,7 +156,15 @@ class Server:
         handler = self.handlers.get(method)
         if handler is None:
             if ident is not None:
-                self.send({"id": ident, "error": {"code": -32601, "message": f"Unsupported method: {method}"}})
+                self.send(
+                    {
+                        "id": ident,
+                        "error": {
+                            "code": -32601,
+                            "message": f"Unsupported method: {method}",
+                        },
+                    }
+                )
             return
         try:
             result = handler(message.get("params") or {})
@@ -150,19 +173,32 @@ class Server:
         except Exception as error:
             traceback.print_exc(file=sys.stderr)
             if ident is not None:
-                self.send({"id": ident, "error": {"code": -32603, "message": str(error)}})
+                self.send(
+                    {"id": ident, "error": {"code": -32603, "message": str(error)}}
+                )
 
     def initialize(self, params: dict[str, Any]) -> dict[str, Any]:
-        support = params.get("capabilities", {}).get("textDocument", {}).get("completion", {})
+        support = (
+            params.get("capabilities", {}).get("textDocument", {}).get("completion", {})
+        )
         self.snippets = bool(support.get("completionItem", {}).get("snippetSupport"))
         extra = (params.get("initializationOptions") or {}).get("extraTags") or []
-        paths = [Path(p).expanduser() for p in ([extra] if isinstance(extra, str) else extra)]
+        paths = [
+            Path(p).expanduser() for p in ([extra] if isinstance(extra, str) else extra)
+        ]
         if paths:
             try:
                 self.workspace.db = TagDatabase(paths)
             except (OSError, ValueError, KeyError) as error:
-                self.send({"method": "window/showMessage",
-                           "params": {"type": 1, "message": f"conquest: could not load extra tags: {error}"}})
+                self.send(
+                    {
+                        "method": "window/showMessage",
+                        "params": {
+                            "type": 1,
+                            "message": f"conquest: could not load extra tags: {error}",
+                        },
+                    }
+                )
         return {
             "capabilities": {
                 "positionEncoding": "utf-16",
@@ -175,7 +211,6 @@ class Server:
 
     def on_shutdown(self, _params: dict[str, Any]) -> None:
         self.shutdown = True
-
 
     def did_open(self, params: dict) -> None:
         doc = params["textDocument"]
@@ -194,7 +229,12 @@ class Server:
     def did_close(self, params: dict) -> None:
         uri = params["textDocument"]["uri"]
         self.workspace.open.pop(uri, None)
-        self.send({"method": "textDocument/publishDiagnostics", "params": {"uri": uri, "diagnostics": []}})
+        self.send(
+            {
+                "method": "textDocument/publishDiagnostics",
+                "params": {"uri": uri, "diagnostics": []},
+            }
+        )
         self.stale = True
 
     def publish_all(self) -> None:
@@ -226,9 +266,19 @@ class Server:
             }
             if d.related_line is not None:
                 place = span(d.related_line, 0, len(lines[d.related_line]))
-                item["relatedInformation"] = [{"location": {"uri": uri, "range": place}, "message": "First occurrence"}]
+                item["relatedInformation"] = [
+                    {
+                        "location": {"uri": uri, "range": place},
+                        "message": "First occurrence",
+                    }
+                ]
             items.append(item)
-        self.send({"method": "textDocument/publishDiagnostics", "params": {"uri": uri, "diagnostics": items}})
+        self.send(
+            {
+                "method": "textDocument/publishDiagnostics",
+                "params": {"uri": uri, "diagnostics": items},
+            }
+        )
 
     def locate(self, params: dict) -> tuple[str, str, int, int]:
         uri = params["textDocument"]["uri"]
@@ -246,7 +296,14 @@ class Server:
         path = uri_to_path(uri)
         content = doc.lines[line] if line < len(doc.lines) else ""
         items = []
-        for found in complete_input(doc, self.workspace.db, path.parent if path else None, line, column, self.snippets):
+        for found in complete_input(
+            doc,
+            self.workspace.db,
+            path.parent if path else None,
+            line,
+            column,
+            self.snippets,
+        ):
             start, end = found.pop("range")
             tag, snippet = found.pop("tag", None), found.pop("snippet", None)
             item = {**found, "filterText": found["label"]}
@@ -269,5 +326,7 @@ class Server:
         if self.workspace.is_input(uri):
             found = hover_input(parse_input(text), self.workspace.db, line, column)
         else:
-            found = hover_coords(text, self.workspace.context(uri_to_path(uri)), line, column)
+            found = hover_coords(
+                text, self.workspace.context(uri_to_path(uri)), line, column
+            )
         return {"contents": {"kind": "markdown", "value": found}} if found else None

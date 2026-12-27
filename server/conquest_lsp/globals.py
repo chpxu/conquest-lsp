@@ -16,6 +16,7 @@ class Diagnostic:
     code: str
     related_line: int | None = None
 
+
 class ColumnBase(TypedDict):
     name: str
     type: str
@@ -50,5 +51,3 @@ REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([edq][+-]?\d+|[+-]\d+)?", re.I)
 TRUE = {"t", "true", ".true.", "y", "yes"}
 FALSE = {"f", "false", ".false.", "n", "no"}
 LOGICAL = re.compile(r"\.?[tf][a-z]*\.?", re.I)
-
-

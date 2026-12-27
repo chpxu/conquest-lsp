@@ -94,6 +94,8 @@
                 nixf-diagnose.enable = true;
                 yamlfmt.enable = true;
                 json-sort-cli.enable = true;
+                ruff-check.enable = true;
+                ruff-format.enable = true;
               };
 
               settings = {
@@ -125,6 +127,12 @@
                   };
                   nixf-diagnose = {
                     priority = 99;
+                  };
+                  ruff-format = {
+                    priority = 6;
+                  };
+                  ruff-check = {
+                    priority = 5;
                   };
                 };
               };

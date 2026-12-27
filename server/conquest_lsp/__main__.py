@@ -1,9 +1,10 @@
 """CONQUEST language server.
 
-    conquest-lsp                  run the server on stdin/stdout
-    conquest-lsp --check FILE...  print diagnostics, exit 1 on any error
-    conquest-lsp --version        print the version
+conquest-lsp                  run the server on stdin/stdout
+conquest-lsp --check FILE...  print diagnostics, exit 1 on any error
+conquest-lsp --version        print the version
 """
+
 from __future__ import annotations
 
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from .char import path_to_uri
 from .globals import ERROR
-from .server import Server, Workspace 
+from .server import Server, Workspace
 from .tags import TagDatabase
 
 LEVELS = {1: "error", 2: "warning", 3: "info", 4: "hint"}
@@ -31,7 +32,9 @@ def check(names: list[str]) -> int:
         uri = path_to_uri(path)
         workspace.open = {uri: ("", text)}
         for d in workspace.diagnose(uri):
-            print(f"{name}:{d.line + 1}:{d.start + 1}: {LEVELS[d.severity]}: {d.message}")
+            print(
+                f"{name}:{d.line + 1}:{d.start + 1}: {LEVELS[d.severity]}: {d.message}"
+            )
             failed |= d.severity == ERROR
     return 1 if failed else 0
 

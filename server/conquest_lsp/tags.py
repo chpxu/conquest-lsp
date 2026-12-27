@@ -5,30 +5,33 @@ import re
 from pathlib import Path
 from typing import Any
 from importlib.resources import files
-from .globals import Rows, Column 
+from .globals import Rows, Column
+
 BUNDLED = files(__package__) / "data"
 DATA = BUNDLED if BUNDLED.is_dir() else Path(__file__).resolve().parents[2] / "data"
+
 
 class Tag:
     """
 
     Attributes:
-        name: 
-        type: 
-        default: 
-        doc: 
-        source: 
-        options: 
-        pattern: 
-        case_sensitive: 
-        length: 
-        path: 
-        empty: 
-        columns: 
-        required: 
-        used_when: 
-        rows: 
+        name:
+        type:
+        default:
+        doc:
+        source:
+        options:
+        pattern:
+        case_sensitive:
+        length:
+        path:
+        empty:
+        columns:
+        required:
+        used_when:
+        rows:
     """
+
     def __init__(self, name: str, fields: dict[str, Any]):
         self.name: str = name
         self.type: str = fields.get("type", "string")
@@ -76,8 +79,14 @@ class TagDatabase:
     def __init__(self, extra_files: list[Path] | None = None):
         fields: dict[str, dict[str, str]] = {}
         names: dict[str, str] = {}
-        for path in [DATA / "tags.json", DATA / "extra_tags.json", *(extra_files or [])]:
-            for name, entry in json.loads(path.read_text(encoding="utf-8"))["tags"].items():
+        for path in [
+            DATA / "tags.json",
+            DATA / "extra_tags.json",
+            *(extra_files or []),
+        ]:
+            for name, entry in json.loads(path.read_text(encoding="utf-8"))[
+                "tags"
+            ].items():
                 key = name.lower()
                 names.setdefault(key, name)
                 fields[key] = {**fields.get(key, {}), **entry}

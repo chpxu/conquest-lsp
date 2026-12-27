@@ -5,11 +5,17 @@ from typing import Callable
 
 from .check_coords import CoordContext, check_coords
 from .diagnostics import check_columns, count, value_problem
-from .parser import Token,  Block, Entry, InputFile, to_boolean, to_integer
+from .parser import Token, Block, Entry, InputFile, to_boolean, to_integer
 from .tags import Tag, TagDatabase
-from .globals import ERROR, WARNING, Diagnostic,MAX_LINE
+from .globals import ERROR, WARNING, Diagnostic, MAX_LINE
+
 GROUP_COLUMNS = [{"name": "atom", "type": "integer", "doc": "atom number"}]
-SPECIES_BLOCK, TABLE_BLOCK, GROUP_BLOCK, UNKNOWN_BLOCK = "species", "table", "group", "unknown"
+SPECIES_BLOCK, TABLE_BLOCK, GROUP_BLOCK, UNKNOWN_BLOCK = (
+    "species",
+    "table",
+    "group",
+    "unknown",
+)
 
 
 def block_kind(doc: InputFile, block: Block, db: TagDatabase) -> str:
@@ -45,7 +51,11 @@ def coord_context(doc: InputFile, db: TagDatabase) -> CoordContext:
         species=integer(doc, db, "General.NumberOfSpecies"),
         labels=tuple(doc.species()),
         fractional=boolean(doc, db, "IO.FractionalAtomicCoords"),
-        unit="Å" if units and units.value.lower().startswith("a") and not units.value.lower().startswith("a0") else "Bohr",
+        unit="Å"
+        if units
+        and units.value.lower().startswith("a")
+        and not units.value.lower().startswith("a0")
+        else "Bohr",
     )
 
 
@@ -55,25 +65,46 @@ def coord_path(doc: InputFile, folder: Path) -> Path | None:
 
 
 class InputChecker:
-    def __init__(self, doc: InputFile, db: TagDatabase, folder: Path | None,
-                 read: Callable[[Path], str | None]):
-        self.doc: InputFile = doc 
-        self.db: TagDatabase = db 
-        self.folder:  Path | None = folder
+    def __init__(
+        self,
+        doc: InputFile,
+        db: TagDatabase,
+        folder: Path | None,
+        read: Callable[[Path], str | None],
+    ):
+        self.doc: InputFile = doc
+        self.db: TagDatabase = db
+        self.folder: Path | None = folder
         self.read: Callable[[Path], str | None] = read
         self.found: list[Diagnostic] = []
 
-    def add(self, line: int, start: int, end: int, severity: int, message: str, code: str,
-            related: int | None = None) -> None:
-        self.found.append(Diagnostic(line, start, end, severity, message, code, related))
+    def add(
+        self,
+        line: int,
+        start: int,
+        end: int,
+        severity: int,
+        message: str,
+        code: str,
+        related: int | None = None,
+    ) -> None:
+        self.found.append(
+            Diagnostic(line, start, end, severity, message, code, related)
+        )
 
     def run(self) -> list[Diagnostic]:
         for line, start, end, message in self.doc.problems:
             self.add(line, start, end, ERROR, message, "block")
         for number, line in enumerate(self.doc.lines):
             if len(line.rstrip()) > MAX_LINE and not line.lstrip().startswith("#"):
-                self.add(number, MAX_LINE, len(line), WARNING,
-                         f"CONQUEST only reads the first {MAX_LINE} characters of a line", "length")
+                self.add(
+                    number,
+                    MAX_LINE,
+                    len(line),
+                    WARNING,
+                    f"CONQUEST only reads the first {MAX_LINE} characters of a line",
+                    "length",
+                )
         self.check_entries(self.doc.entries, species=False)
         self.check_blocks()
         self.check_block_needs()
@@ -81,7 +112,6 @@ class InputChecker:
         self.check_groups()
         self.check_coordinates()
         return self.found
-
 
     def check_entries(self, entries: list[Entry], species: bool) -> None:
         seen: dict[str, Entry] = {}
@@ -92,20 +122,38 @@ class InputChecker:
             if key in seen:
                 first = seen[key]
                 used = f"'{first.value}'" if first.value else "the value"
-                self.add(entry.line, name.start, name.end, WARNING,
-                         f"{name.text} is repeated: CONQUEST uses the first one, {used} on line {first.line + 1}",
-                         "duplicate", first.line)
+                self.add(
+                    entry.line,
+                    name.start,
+                    name.end,
+                    WARNING,
+                    f"{name.text} is repeated: CONQUEST uses the first one, {used} on line {first.line + 1}",
+                    "duplicate",
+                    first.line,
+                )
             else:
                 seen[key] = entry
             if tag is None:
                 self.unknown_flag(entry)
                 continue
             if tag.per_species and not species:
-                self.add(entry.line, name.start, name.end, WARNING,
-                         f"{tag.name} is only read inside a species block, such as %block Fe", "context")
+                self.add(
+                    entry.line,
+                    name.start,
+                    name.end,
+                    WARNING,
+                    f"{tag.name} is only read inside a species block, such as %block Fe",
+                    "context",
+                )
             elif species and not tag.per_species:
-                self.add(entry.line, name.start, name.end, WARNING,
-                         f"{tag.name} is not a species setting: move it outside the block", "context")
+                self.add(
+                    entry.line,
+                    name.start,
+                    name.end,
+                    WARNING,
+                    f"{tag.name} is not a species setting: move it outside the block",
+                    "context",
+                )
             self.check_value(entry, tag)
 
     def unknown_flag(self, entry: Entry) -> None:
@@ -121,14 +169,25 @@ class InputChecker:
     def check_value(self, entry: Entry, tag: Tag) -> None:
         if tag.type == "presence":
             if entry.values and to_boolean(entry.values[0].text) is False:
-                self.add(entry.line, entry.name.start, entry.values[0].end, WARNING,
-                         f"{tag.name} takes effect whenever it is present, even with F: remove it to turn it off",
-                         "presence")
+                self.add(
+                    entry.line,
+                    entry.name.start,
+                    entry.values[0].end,
+                    WARNING,
+                    f"{tag.name} takes effect whenever it is present, even with F: remove it to turn it off",
+                    "presence",
+                )
             return
         if not entry.values:
             if tag.type != "boolean" and not tag.empty:  # a bare boolean means true
-                self.add(entry.line, entry.name.start, entry.name.end, ERROR,
-                         f"{tag.name} needs a value ({tag.type})", "missing-value")
+                self.add(
+                    entry.line,
+                    entry.name.start,
+                    entry.name.end,
+                    ERROR,
+                    f"{tag.name} needs a value ({tag.type})",
+                    "missing-value",
+                )
             return
         value, last = entry.values[0], entry.values[-1]
         if tag.type == "string":
@@ -137,43 +196,88 @@ class InputChecker:
             return
         if tag.type == "boolean":
             if to_boolean(value.text) is None:
-                self.add(entry.line, value.start, value.end, ERROR,
-                         f"{tag.name} must be T or F, not '{value.text}'", "type")
+                self.add(
+                    entry.line,
+                    value.start,
+                    value.end,
+                    ERROR,
+                    f"{tag.name} must be T or F, not '{value.text}'",
+                    "type",
+                )
         else:
             problem = value_problem(value.text, tag.type)
             if problem:
-                self.add(entry.line, value.start, value.end, ERROR, f"{tag.name} must be {problem}", "type")
+                self.add(
+                    entry.line,
+                    value.start,
+                    value.end,
+                    ERROR,
+                    f"{tag.name} must be {problem}",
+                    "type",
+                )
             elif not tag.accepts(value.text):
                 self.bad_option(entry, tag, value.text, value.start, value.end)
         if len(entry.values) > 1:
             extra = entry.values[1]
             text = self.doc.lines[entry.line][extra.start : last.end]
-            self.add(entry.line, extra.start, last.end, WARNING,
-                     f"'{text}' is ignored: {tag.name} takes one value", "extra-value")
+            self.add(
+                entry.line,
+                extra.start,
+                last.end,
+                WARNING,
+                f"'{text}' is ignored: {tag.name} takes one value",
+                "extra-value",
+            )
 
-    def bad_option(self, entry: Entry, tag: Tag, value: str, start: int, end: int) -> None:
+    def bad_option(
+        self, entry: Entry, tag: Tag, value: str, start: int, end: int
+    ) -> None:
         note = " (case matters here)" if tag.case_sensitive else ""
-        self.add(entry.line, start, end, ERROR,
-                 f"{tag.name} must be one of {', '.join(tag.options)}{note}, not '{value}'", "option")
-
+        self.add(
+            entry.line,
+            start,
+            end,
+            ERROR,
+            f"{tag.name} must be one of {', '.join(tag.options)}{note}, not '{value}'",
+            "option",
+        )
 
     def check_blocks(self) -> None:
         seen: dict[str, Block] = {}
         for block in self.doc.blocks:
             for line, start, end in block.comments:
-                self.add(line, start, end, ERROR, "Comments are not allowed inside a block", "block-comment")
+                self.add(
+                    line,
+                    start,
+                    end,
+                    ERROR,
+                    "Comments are not allowed inside a block",
+                    "block-comment",
+                )
             if not block.label:
                 continue
             label = block.label
             key = label.text.lower()
             if key in seen:
-                self.add(block.line, label.start, label.end, WARNING,
-                         f"Block {label.text} is repeated: CONQUEST uses the first one, online {seen[key].line + 1}",
-                         "duplicate", seen[key].line)
+                self.add(
+                    block.line,
+                    label.start,
+                    label.end,
+                    WARNING,
+                    f"Block {label.text} is repeated: CONQUEST uses the first one, online {seen[key].line + 1}",
+                    "duplicate",
+                    seen[key].line,
+                )
             _ = seen.setdefault(key, block)
             if block.end_label and block.end_label.text.lower() != key:
-                self.add(block.end, block.end_label.start, block.end_label.end, WARNING,
-                         f"This closes block {label.text}, not {block.end_label.text}", "block")
+                self.add(
+                    block.end,
+                    block.end_label.start,
+                    block.end_label.end,
+                    WARNING,
+                    f"This closes block {label.text}, not {block.end_label.text}",
+                    "block",
+                )
             kind = block_kind(self.doc, block, self.db)
             if kind == SPECIES_BLOCK:
                 self.check_entries(block.entries, species=True)
@@ -189,7 +293,14 @@ class InputChecker:
                 message += f": did you mean {guess.name}?" if guess else ""
                 if self.db.flag(key):
                     message = f"{label.text} is not a block: write '{label.text} value'"
-                self.add(block.line, label.start, label.end, WARNING, message, "unknown-block")
+                self.add(
+                    block.line,
+                    label.start,
+                    label.end,
+                    WARNING,
+                    message,
+                    "unknown-block",
+                )
 
     def check_rows(self, block: Block, columns: list[dict]) -> None:
         for line, row in block.rows:
@@ -199,7 +310,10 @@ class InputChecker:
         if not tag.used_when:
             return {}
         for settings in tag.used_when:
-            if all(boolean(self.doc, self.db, name) == to_boolean(value) for name, value in settings.items()):
+            if all(
+                boolean(self.doc, self.db, name) == to_boolean(value)
+                for name, value in settings.items()
+            ):
                 return settings
         return None
 
@@ -216,24 +330,57 @@ class InputChecker:
             needed = rows.get("count")
             if "tag" in rows:
                 number = integer(self.doc, self.db, rows["tag"])
-                needed = None if number is None else number * rows.get("times", 1) + rows.get("plus", 0)
+                needed = (
+                    None
+                    if number is None
+                    else number * rows.get("times", 1) + rows.get("plus", 0)
+                )
             if block is None:
                 if tag.required and needed != 0:
                     cause = next((e for e in map(self.doc.find, settings) if e), None)
-                    why = f" when {cause.name.text} is {cause.value or 'T'}" if cause else ""
-                    at = (cause.line, cause.name.start, cause.name.end) if cause else (0, 0, 1)
-                    self.add(*at, ERROR, f"Block {tag.name} is required{why}", "missing-block")
+                    why = (
+                        f" when {cause.name.text} is {cause.value or 'T'}"
+                        if cause
+                        else ""
+                    )
+                    at = (
+                        (cause.line, cause.name.start, cause.name.end)
+                        if cause
+                        else (0, 0, 1)
+                    )
+                    self.add(
+                        *at,
+                        ERROR,
+                        f"Block {tag.name} is required{why}",
+                        "missing-block",
+                    )
                 continue
             if needed is None or block.end is None or not block.label:
                 continue
             have = len(block.rows)
-            reason = f" ({rows['tag']} is {integer(self.doc, self.db, rows['tag'])})" if "tag" in rows else ""
+            reason = (
+                f" ({rows['tag']} is {integer(self.doc, self.db, rows['tag'])})"
+                if "tag" in rows
+                else ""
+            )
             if have < needed:
-                self.add(block.line, block.label.start, block.label.end, ERROR,
-                         f"{tag.name} needs {count(needed, 'line')}{reason}, but has {have}", "rows")
+                self.add(
+                    block.line,
+                    block.label.start,
+                    block.label.end,
+                    ERROR,
+                    f"{tag.name} needs {count(needed, 'line')}{reason}, but has {have}",
+                    "rows",
+                )
             elif have > needed and rows.get("exact"):
-                self.add(block.rows[needed][0], block.rows[needed][1][0].start, block.rows[needed][1][-1].end, WARNING,
-                         f"{tag.name}: lines after the first {needed} are ignored{reason}", "rows")
+                self.add(
+                    block.rows[needed][0],
+                    block.rows[needed][1][0].start,
+                    block.rows[needed][1][-1].end,
+                    WARNING,
+                    f"{tag.name}: lines after the first {needed} are ignored{reason}",
+                    "rows",
+                )
 
     def check_species(self) -> None:
         total = integer(self.doc, self.db, "General.NumberOfSpecies")
@@ -244,21 +391,34 @@ class InputChecker:
             for line, row in block.rows[:total]:
                 index = to_integer(row[0].text)
                 if index is not None and index in seen:
-                    self.add(line, row[0].start, row[0].end, ERROR,
-                             f"Species {index} is already defined on line {seen[index] + 1}", "species", seen[index])
+                    self.add(
+                        line,
+                        row[0].start,
+                        row[0].end,
+                        ERROR,
+                        f"Species {index} is already defined on line {seen[index] + 1}",
+                        "species",
+                        seen[index],
+                    )
                 elif index is not None:
                     seen[index] = line
                     self.species_range(line, row[0], index, total)
                 if files and len(row) == 3:
-                    self.add(line, row[0].start, row[-1].end, ERROR,
-                             "ChemicalSpeciesLabel needs a fourth column, the ion file, when General.PAOFromFiles is T",
-                             "columns")
+                    self.add(
+                        line,
+                        row[0].start,
+                        row[-1].end,
+                        ERROR,
+                        "ChemicalSpeciesLabel needs a fourth column, the ion file, when General.PAOFromFiles is T",
+                        "columns",
+                    )
                 self.check_ion_file(line, row, files)
         block = self.doc.find_block("DFTplusU")
         for line, row in block.rows if block else []:
             index = to_integer(row[0].text)
             if index is not None:
                 self.species_range(line, row[0], index, total)
+
     def check_ion_file(self, line: int, row: list[Token], files: bool) -> None:
         """Each species needs label.ion, or the fourth column with General.PAOFromFiles."""
         column = 3 if files else 2
@@ -267,11 +427,25 @@ class InputChecker:
         token = row[column]
         name = token.text if files else f"{token.text}.ion"
         if not (self.folder / name).is_file():
-            self.add(line, token.start, token.end, ERROR, f"Ion file '{name}' not found in {self.folder}", "ion-file")
+            self.add(
+                line,
+                token.start,
+                token.end,
+                ERROR,
+                f"Ion file '{name}' not found in {self.folder}",
+                "ion-file",
+            )
+
     def species_range(self, line: int, token, index: int, total: int | None) -> None:
         if total is not None and not 1 <= index <= total:
-            self.add(line, token.start, token.end, ERROR,
-                     f"Species {index} is out of range: General.NumberOfSpecies is {total}", "species")
+            self.add(
+                line,
+                token.start,
+                token.end,
+                ERROR,
+                f"Species {index} is out of range: General.NumberOfSpecies is {total}",
+                "species",
+            )
 
     def check_groups(self) -> None:
         parent = self.doc.find_block("cDFT.AtomGroups")
@@ -281,17 +455,38 @@ class InputChecker:
             label, atoms = row[3], to_integer(row[1].text)
             block = self.doc.find_block(label.text)
             if block is None:
-                self.add(line, label.start, label.end, ERROR,
-                         f"No %block {label.text} lists the atoms in this group", "missing-block")
-            elif atoms is not None and block.end is not None and len(block.rows) < atoms:
-                self.add(block.line, block.label.start, block.label.end, ERROR,
-                         f"{label.text} should list {count(atoms, 'atom')}, one per line, but has {len(block.rows)}", "rows")
+                self.add(
+                    line,
+                    label.start,
+                    label.end,
+                    ERROR,
+                    f"No %block {label.text} lists the atoms in this group",
+                    "missing-block",
+                )
+            elif (
+                atoms is not None and block.end is not None and len(block.rows) < atoms
+            ):
+                self.add(
+                    block.line,
+                    block.label.start,
+                    block.label.end,
+                    ERROR,
+                    f"{label.text} should list {count(atoms, 'atom')}, one per line, but has {len(block.rows)}",
+                    "rows",
+                )
 
     def check_coordinates(self) -> None:
         entry = self.doc.find("IO.Coordinates")
         if entry is None:
             if any(line.strip() for line in self.doc.lines):
-                self.add(0, 0, 1, ERROR, "IO.Coordinates is not set: CONQUEST needs a coordinate file", "coordinates")
+                self.add(
+                    0,
+                    0,
+                    1,
+                    ERROR,
+                    "IO.Coordinates is not set: CONQUEST needs a coordinate file",
+                    "coordinates",
+                )
             return
         if not entry.values or self.folder is None:
             return
@@ -300,14 +495,33 @@ class InputChecker:
         text = self.read(self.folder / entry.value)
         if text is None:
             if restart:
-                self.add(*at, WARNING, f"Coordinate file '{entry.value}' not found " + 
-                         "(this restart reads positions from md.position instead)", "coordinates")
+                self.add(
+                    *at,
+                    WARNING,
+                    f"Coordinate file '{entry.value}' not found "
+                    + "(this restart reads positions from md.position instead)",
+                    "coordinates",
+                )
             else:
-                self.add(*at, ERROR, f"Coordinate file '{entry.value}' not found in {self.folder}", "coordinates")
+                self.add(
+                    *at,
+                    ERROR,
+                    f"Coordinate file '{entry.value}' not found in {self.folder}",
+                    "coordinates",
+                )
             return
         if boolean(self.doc, self.db, "IO.PdbIn"):
             return
-        errors = [d for d in check_coords(text, coord_context(self.doc, self.db)) if d.severity == ERROR]
+        errors = [
+            d
+            for d in check_coords(text, coord_context(self.doc, self.db))
+            if d.severity == ERROR
+        ]
         if errors:
             more = f" (and {len(errors) - 1} more)" if len(errors) > 1 else ""
-            self.add(*at, ERROR, f"{entry.value}, line {errors[0].line + 1}: {errors[0].message}{more}", "coordinates")
+            self.add(
+                *at,
+                ERROR,
+                f"{entry.value}, line {errors[0].line + 1}: {errors[0].message}{more}",
+                "coordinates",
+            )

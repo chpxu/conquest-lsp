@@ -1,11 +1,18 @@
 """Completion and hover."""
+
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
 from .check_coords import ATOM, CoordContext, data_lines
-from .check_input import GROUP_BLOCK, GROUP_COLUMNS, SPECIES_BLOCK, TABLE_BLOCK, block_kind
+from .check_input import (
+    GROUP_BLOCK,
+    GROUP_COLUMNS,
+    SPECIES_BLOCK,
+    TABLE_BLOCK,
+    block_kind,
+)
 from .parser import InputFile, split_row, to_integer, tokenize
 from .tags import Tag, TagDatabase
 
@@ -28,7 +35,9 @@ def describe(tag: Tag) -> str:
         parts.append(tag.doc)
     if tag.undocumented:
         where = "post-processing" if tag.source == "post-processing" else "CONQUEST"
-        parts.append(f"*Undocumented: read by the {where} source, but not described in the manual.*")
+        parts.append(
+            f"*Undocumented: read by the {where} source, but not described in the manual.*"
+        )
     return "\n\n".join(parts)
 
 
@@ -37,8 +46,14 @@ def detail(tag: Tag) -> str:
     return text + (" (undocumented)" if tag.undocumented else "")
 
 
-def complete_input(doc: InputFile, db: TagDatabase, folder: Path | None, line: int, column: int,
-                   snippets: bool) -> list[dict]:
+def complete_input(
+    doc: InputFile,
+    db: TagDatabase,
+    folder: Path | None,
+    line: int,
+    column: int,
+    snippets: bool,
+) -> list[dict]:
     """Items carry `range` as (start, end) string indices on the line."""
     text = doc.lines[line] if line < len(doc.lines) else ""
     prefix = text[:column]
@@ -57,9 +72,20 @@ def complete_input(doc: InputFile, db: TagDatabase, folder: Path | None, line: i
         start = match.start(2)
         if match.group(1).lower() == "endblock":
             opened = next((b for b in reversed(doc.blocks) if b.line < line), None)
-            return [item(opened.name, KIND_STRUCT, start)] if opened and opened.name else []
-        items = [item(t.name, KIND_STRUCT, start, tag=t) for t in db.tags.values() if t.is_block]
-        items += [item(s, KIND_STRUCT, start, detail="species block") for s in dict.fromkeys(doc.species())]
+            return (
+                [item(opened.name, KIND_STRUCT, start)]
+                if opened and opened.name
+                else []
+            )
+        items = [
+            item(t.name, KIND_STRUCT, start, tag=t)
+            for t in db.tags.values()
+            if t.is_block
+        ]
+        items += [
+            item(s, KIND_STRUCT, start, detail="species block")
+            for s in dict.fromkeys(doc.species())
+        ]
         return items
 
     match = re.match(r"\s*(" + WORD + ")$", prefix)
@@ -72,16 +98,22 @@ def complete_input(doc: InputFile, db: TagDatabase, folder: Path | None, line: i
                 return items
         else:
             names = [(t.name, t) for t in db.tags.values() if t.is_block]
-            names += [(s, None) for s in dict.fromkeys(doc.species()) if not doc.find_block(s)]
+            names += [
+                (s, None) for s in dict.fromkeys(doc.species()) if not doc.find_block(s)
+            ]
             for name, tag in names:
                 fields = {"tag": tag} if tag else {"detail": "species block"}
                 if snippets:
                     fields["snippet"] = f"%block {name}\n$0\n%endblock"
                 items.append(item(f"%block {name}", KIND_STRUCT, start, **fields))
-        # After "minE." only offer minE.*; 
+        # After "minE." only offer minE.*;
         space = typed[: typed.rfind(".") + 1]
         for tag in db.tags.values():
-            if tag.is_block or tag.per_species != bool(block) or not tag.name.lower().startswith(space):
+            if (
+                tag.is_block
+                or tag.per_species != bool(block)
+                or not tag.name.lower().startswith(space)
+            ):
                 continue
             items.append(item(tag.name, KIND_PROPERTY, start, tag=tag))
         if space:
@@ -89,16 +121,30 @@ def complete_input(doc: InputFile, db: TagDatabase, folder: Path | None, line: i
         return items
 
     match = re.match(r"\s*([\w.-]+)[\s=:]+(\S*)$", prefix)
-    tag = db.flag(match.group(1)) if match and kind not in (TABLE_BLOCK, GROUP_BLOCK) else None
+    tag = (
+        db.flag(match.group(1))
+        if match and kind not in (TABLE_BLOCK, GROUP_BLOCK)
+        else None
+    )
     if not tag:
         return []
     start = match.start(2)
     if tag.type == "boolean":
-        return [item(v, KIND_VALUE, start, detail="default" if tag.default == v else "") for v in ("T", "F")]
+        return [
+            item(v, KIND_VALUE, start, detail="default" if tag.default == v else "")
+            for v in ("T", "F")
+        ]
     if tag.options:
-        return [item(o, KIND_VALUE, start, detail="default" if tag.default == o else "") for o in tag.options]
+        return [
+            item(o, KIND_VALUE, start, detail="default" if tag.default == o else "")
+            for o in tag.options
+        ]
     if tag.path and folder and folder.is_dir():
-        files = sorted(p.name for p in folder.iterdir() if p.is_file() and not p.name.startswith("."))
+        files = sorted(
+            p.name
+            for p in folder.iterdir()
+            if p.is_file() and not p.name.startswith(".")
+        )
         return [item(name, KIND_FILE, start) for name in files[:200]]
     return []
 
@@ -134,13 +180,21 @@ def hover_input(doc: InputFile, db: TagDatabase, line: int, column: int) -> str 
     kind = block_kind(doc, block, db) if block else None
     if kind == TABLE_BLOCK or kind == GROUP_BLOCK:
         columns = db.block(block.name).columns if kind == TABLE_BLOCK else GROUP_COLUMNS
-        return column_hover(columns, split_row(doc.lines[line], comment), column) if columns else None
+        return (
+            column_hover(columns, split_row(doc.lines[line], comment), column)
+            if columns
+            else None
+        )
     tag = db.flag(first.text)
     return describe(tag) if tag and first.start <= column <= tokens[-1].end else None
 
 
-def hover_coords(text: str, context: CoordContext, line: int, column: int) -> str | None:
-    order = next(((i, t) for i, (n, t) in enumerate(data_lines(text)) if n == line), None)
+def hover_coords(
+    text: str, context: CoordContext, line: int, column: int
+) -> str | None:
+    order = next(
+        ((i, t) for i, (n, t) in enumerate(data_lines(text)) if n == line), None
+    )
     if order is None:
         return None
     index, content = order
@@ -153,7 +207,9 @@ def hover_coords(text: str, context: CoordContext, line: int, column: int) -> st
     if not found:
         return None
     if row[0].start <= column <= row[min(2, len(row) - 1)].end:
-        found += f", {'fractional' if context.fractional else 'Cartesian, ' + context.unit}"
+        found += (
+            f", {'fractional' if context.fractional else 'Cartesian, ' + context.unit}"
+        )
     elif len(row) > 3 and row[3].start <= column <= row[3].end:
         species = to_integer(row[3].text)
         if species and species <= len(context.labels):

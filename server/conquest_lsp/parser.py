@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from .globals import TOKEN_CHARS, COMMENT_CHARS, QUOTES, INTEGER, REAL, TRUE, FALSE
+
+
 @dataclass
 class Token:
     text: str
@@ -45,7 +47,9 @@ class InputFile:
 
     def find(self, name: str) -> Entry | None:
         """The occurrence that CONQUEST uses, which is the first."""
-        return next((e for e in self.entries if e.name.text.lower() == name.lower()), None)
+        return next(
+            (e for e in self.entries if e.name.text.lower() == name.lower()), None
+        )
 
     def find_block(self, name: str) -> Block | None:
         return next((b for b in self.blocks if b.name.lower() == name.lower()), None)
@@ -80,7 +84,11 @@ def tokenize(line: str) -> tuple[list[Token], int | None]:
             if start is not None:
                 tokens.append(Token(line[start:i], start, i))
             return tokens, i
-        elif (char.isascii() and char.isalnum()) or char in TOKEN_CHARS or (char in QUOTES and start is not None):
+        elif (
+            (char.isascii() and char.isalnum())
+            or char in TOKEN_CHARS
+            or (char in QUOTES and start is not None)
+        ):
             start = i if start is None else start
         elif char in QUOTES:
             start, quote = i + 1, char
@@ -111,7 +119,11 @@ def to_real(text: str) -> float | None:
     if not REAL.fullmatch(text):
         return None
     text = re.sub(r"[dDqQ]", "e", text)
-    text = re.sub(r"(?<=[\d.])([+-]\d+)$", r"e\1", text) if "e" not in text.lower() else text
+    text = (
+        re.sub(r"(?<=[\d.])([+-]\d+)$", r"e\1", text)
+        if "e" not in text.lower()
+        else text
+    )
     try:
         return float(text)
     except ValueError:
@@ -139,7 +151,12 @@ def parse_input(text: str) -> InputFile:
 
     def unclosed(open_block: Block) -> None:
         at = open_block.label or Token("%block", 0, len(doc.lines[open_block.line]))
-        problem(open_block.line, at.start, at.end, f"Block '{open_block.name}' is never closed with %endblock")
+        problem(
+            open_block.line,
+            at.start,
+            at.end,
+            f"Block '{open_block.name}' is never closed with %endblock",
+        )
 
     for number, line in enumerate(doc.lines):
         tokens, comment = tokenize(line)
@@ -157,7 +174,12 @@ def parse_input(text: str) -> InputFile:
                 block.end_label = tokens[1] if len(tokens) > 1 else None
                 block = None
             else:
-                problem(number, tokens[0].start, tokens[0].end, "%endblock without a matching %block")
+                problem(
+                    number,
+                    tokens[0].start,
+                    tokens[0].end,
+                    "%endblock without a matching %block",
+                )
         else:
             if block and comment is not None:
                 block.comments.append((number, comment, len(line.rstrip())))
