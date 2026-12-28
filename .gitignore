@@ -14,3 +14,4 @@ _build
 **/build
 **/__pycache__
 .pre-commit-config*
+!tools/generate_grammars.py

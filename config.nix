@@ -1,4 +1,4 @@
-_: {
+{ pkgs, ... }: {
   languages = {
     python = {
       enable = true;
@@ -6,5 +6,7 @@ _: {
       uv.enable = true;
       uv.ruff = true;
     };
+    js.enable = true;
+    js.packageManager = pkgs.npm;
   };
 }

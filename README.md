@@ -17,8 +17,9 @@ This plugin also features limited coordinate file detection. Since there is no s
 
 ## Installation
 
+### Neovim
+
 - Neovim 0.11+
-- Python >= 3.10
 
 ### Lazy.nvim
 
@@ -29,20 +30,23 @@ This plugin also features limited coordinate file detection. Since there is no s
 },
 ```
 
-Alternatively, you can clone the repo somewhere and then use it directly, see [Configuration][#configuration] below. I will produce a proper binary soon. 
+Alternatively, you can clone the repo somewhere and then use it directly, see [Configuration][#configuration] below. I will produce a proper binary soon.
 
-
-### Emacs 
+### Emacs
 
 Requires Emacs 29.1 or later (for Eglot support). Recommended stuff:
+
 - Syntax highlighting: [Flymake](https://www.gnu.org/software/emacs/manual/html_node/emacs/Flymake.html)
 - Diagnostics: [Eldoc](https://www.gnu.org/software/emacs/manual/html_node/emacs/Programming-Language-Doc.html) with [markdown-mode](https://github.com/jrblevin/markdown-mode)
 - Completion: [corfu](https://github.com/minad/corfu) or [company](https://company-mode.github.io/)
 
+### VSCode
+
+Install the binary, and then the VSIX, see [VSCode README](./vscode/README.md).
+
 ## Configuration
 
 Because the format specification is fixed, this plugin works out of the box. This plugin searches for specific tags from the docs and CONQUEST code.
-
 
 ```lua
 
@@ -54,9 +58,10 @@ vim.lsp.config("conquest", {
 --vim.lsp.config("conquest", { cmd = { "/path/to/conquest-lsp" } })
 
 ```
+
 An example `my_tags.json` looks like:
 
-```json 
+```json
 {
   "tags": {
     "My.NewTag": {
@@ -68,37 +73,39 @@ An example `my_tags.json` looks like:
 
 ```
 
-
 If you name your subsequent input files the same way, e.g. for high-throughput computing, you can also fix specific file names as coordinate files:
 
 ```
 vim.filetype.add { filename = { ["coords.dat"] = "conquest_coords" } }
 ```
 
-### Emacs 
+### Emacs
 
 Copy `emacs/conquest-mode.el` to your Emacs config. Then add this to your `init.el` or appropriate:
-```el 
+
+```el
 (add-to-list 'load-path "~/path/to/conquest-lsp/emacs")
 (require 'conquest-mode)
 
 (add-hook 'conquest-mode-hook #'eglot-ensure)
 (add-hook 'conquest-coords-mode-hook #'eglot-ensure)
 ```
+
 If you use `lsp-mode` instead, replace `#'eglot-ensure` with `#'lsp-deferred` in both lines above.
 
-
-## Development 
+## Development
 
 Development is done primarily on NixOS. The default devShell exposes the built `conquest-lsp` package as well as generic Nix-related stuff I have built as part of my [`devflake`](https://github.com/chpxu/development-flake).
-```sh 
-nix develop 
+
+```sh
+nix develop
 nix flake check # Runs check and unit tests
 vim -Nu NONE -es -S tests/test_vim.vim   # detection and highlighting tests for n/vim
 ```
 
 Current information on tags and blocks is extracted from the [CONQUEST docs and code](https://conquest.readthedocs.io). This can be updated by running:
-```sh 
+
+```sh
 git clone https://github.com/OrderN/CONQUEST-release # clone or pull if you haven't already
 python3 tools/generate_tags.py /path/to/CONQUEST-release # updates data/tags.json
 ```

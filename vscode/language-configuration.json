@@ -1,0 +1,17 @@
+{
+  "comments": { "lineComment": "#" },
+  "autoClosingPairs": [
+    { "open": "\"", "close": "\"", "notIn": ["comment", "string"] }
+  ],
+  "surroundingPairs": [
+    ["\"", "\""],
+    ["'", "'"]
+  ],
+  "wordPattern": "%?\\w[\\w.+-]*",
+  "folding": {
+    "markers": {
+      "start": "^\\s*%[bB][lL][oO][cC][kK]\\b",
+      "end": "^\\s*%[eE][nN][dD][bB][lL][oO][cC][kK]\\b"
+    }
+  }
+}

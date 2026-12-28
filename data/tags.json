@@ -378,13 +378,7 @@
       "source": "docs",
       "default": "static",
       "doc": "values: static/cg/sqnm/lbfgs/md\n\nOptions:\n\nstatic — Single point calculation\n\ncg — Structure optimisation by conjugate gradients\n\nsqnm - Stabilised Quasi-Newton Minimisation (recommended approach)\n\nlbfgs — Structure optimisation by LBFGS (Limited Memory Broyden–Fletcher–Goldfarb–Shanno algorithm)\n\nmd — Velocity Verlet algorithm",
-      "options": [
-        "static",
-        "cg",
-        "sqnm",
-        "lbfgs",
-        "md"
-      ],
+      "options": ["static", "cg", "sqnm", "lbfgs", "md"],
       "length": 20
     },
     "AtomMove.WriteExtXYZ": {
@@ -421,10 +415,7 @@
       "source": "docs",
       "default": "PAOs",
       "doc": "values: blips/PAOs\n\nSelects the basis set in which to expand the support functions (localised orbitals).\n\nOptions:\n\n-  PAOs — Pseudo-atomic orbitals\n\n-  blips — B-splines",
-      "options": [
-        "blips",
-        "PAOs"
-      ],
+      "options": ["blips", "PAOs"],
       "length": 10
     },
     "Basis.FlagNewAngular": {
@@ -958,10 +949,7 @@
       "source": "docs",
       "default": "diagon",
       "doc": "values: ordern/diagon\n\nSelects the method for finding the ground state density matrix. This can currently\nbe either diagonalisation (diagon: minimising the energy with respect to the\ndensity matrix elements) or an O(N) method (ordern a combination of the\ntechniques of Li et al. and Palser and Manolopoulos.)",
-      "options": [
-        "ordern",
-        "diagon"
-      ],
+      "options": ["ordern", "diagon"],
       "length": 6
     },
     "DM.WriteOccMat": {
@@ -1118,11 +1106,7 @@
       "source": "docs",
       "default": "a0",
       "doc": "**Output only** Chooses units for distance (Bohr: a0/bohr or Ångströms: A).",
-      "options": [
-        "a0",
-        "bohr",
-        "A"
-      ],
+      "options": ["a0", "bohr", "A"],
       "length": 8
     },
     "General.EnergyUnits": {
@@ -1130,11 +1114,7 @@
       "source": "docs",
       "default": "Ha",
       "doc": "**Output only** Chooses units for energy",
-      "options": [
-        "Ha",
-        "Ry",
-        "eV"
-      ],
+      "options": ["Ha", "Ry", "eV"],
       "length": 8
     },
     "General.EwaldAccuracy": {
@@ -1160,11 +1140,7 @@
       "source": "docs",
       "default": "atoms",
       "doc": "Applies to Hilbert above; chooses whether to distribute atoms or partitions\nevenly between processors, or to balance the number of support functions\n(you are *strongly* recommended to use atoms)",
-      "options": [
-        "atoms",
-        "partitions",
-        "supportfunctions"
-      ],
+      "options": ["atoms", "partitions", "supportfunctions"],
       "length": 20
     },
     "General.LoadDM": {
@@ -1208,11 +1184,7 @@
       "source": "docs",
       "default": "MB",
       "doc": "**Output only** Chooses units for memory use",
-      "options": [
-        "kB",
-        "MB",
-        "GB"
-      ],
+      "options": ["kB", "MB", "GB"],
       "length": 8
     },
     "General.MixXCGGAInOut": {
@@ -1291,10 +1263,7 @@
       "source": "docs",
       "default": "Hilbert",
       "doc": "Chooses method for partitioning (read from file or use dynamic partitioner\nbased on Hilbert curve)\n\nOptions:\n\n-  Hilbert (default) — Automatic partitioning using Hilbert curves;\n   safe for initial use though optimum load balancing *not*\n   guaranteed\n-  File — Reads a file (NOT recommended)",
-      "options": [
-        "File",
-        "Hilbert"
-      ],
+      "options": ["File", "Hilbert"],
       "length": 10
     },
     "General.PolDir": {
@@ -1734,11 +1703,7 @@
       "source": "docs",
       "default": "none for NVE and NVT; pr for NPT",
       "doc": "values: none/pr/mttk\n\nBarostat type. `pr` selects the Parrinello-Rahman implementation;\n`mttk` selects the Martyna-Tobias-Tuckerman-Klein implementation.\n\n`none`\n    No barostat (used for calculating pressure only)\n`pr`\n    Parrinello-Rahman (extended system) barostat\n`mttk`\n    Martyna-Tobias-Tuckerman-Klein extended-system barostat",
-      "options": [
-        "none",
-        "pr",
-        "mttk"
-      ],
+      "options": ["none", "pr", "mttk"],
       "length": 20
     },
     "MD.BoxMass": {
@@ -1764,11 +1729,7 @@
       "source": "docs",
       "default": "volume; changed to fixed when no barostat is active",
       "doc": "values: fixed/volume/xyz\n\nControls the cell degrees of freedom used by the barostat. `volume` uses\none isotropic cell degree of freedom, preserving the cell shape. `xyz`\nallows the three orthorhombic cell lengths to change independently and is\nimplemented for the `pr` barostat. The `mttk` implementation is\nisotropic and should be used with `volume`. When no barostat is active,\nCONQUEST sets the constraint to `fixed`; use `MD.Barostat none` for\nfixed-cell dynamics.",
-      "options": [
-        "fixed",
-        "volume",
-        "xyz"
-      ],
+      "options": ["fixed", "volume", "xyz"],
       "length": 20
     },
     "MD.CellNHC": {
@@ -1788,11 +1749,7 @@
       "source": "docs",
       "default": "nve",
       "doc": "values: nve/nvt/npt\n\nThe molecular dynamics ensemble",
-      "options": [
-        "nve",
-        "nvt",
-        "npt"
-      ],
+      "options": ["nve", "nvt", "npt"],
       "length": 3
     },
     "MD.EquilPress": {
@@ -1846,16 +1803,7 @@
       "source": "docs",
       "default": "1",
       "doc": "values: 1/3/5/7/15/25/125/625\n\nOrder of Yoshida-Suzuki integration",
-      "options": [
-        "1",
-        "3",
-        "5",
-        "7",
-        "15",
-        "25",
-        "125",
-        "625"
-      ]
+      "options": ["1", "3", "5", "7", "15", "25", "125", "625"]
     },
     "MD.PDrag": {
       "type": "real",
@@ -1908,11 +1856,7 @@
       "source": "docs",
       "default": "none for NVE; nhc for NVT and NPT",
       "doc": "values: none/nhc/svr\n\nThermostat type\n\n`none`\n    No thermostat (used for calculating temperature only)\n`nhc`\n    Nose-Hoover chain thermostat\n`svr`\n    Stochastic velocity rescaling",
-      "options": [
-        "none",
-        "nhc",
-        "svr"
-      ],
+      "options": ["none", "nhc", "svr"],
       "length": 20
     },
     "MD.VariableTemperature": {

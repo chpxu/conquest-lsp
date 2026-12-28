@@ -1,0 +1,8 @@
+.vscode/**
+.gitignore
+src/**
+tsconfig.json
+yarn.lock
+node_modules
+*.vsix
+out/**/*.map

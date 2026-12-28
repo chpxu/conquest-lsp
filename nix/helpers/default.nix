@@ -43,29 +43,25 @@ rec {
     }:
     map (x: lib.optionals (conditional x) path) target;
 
-  selectFromOlderPkgs =
+  listSubdirectories =
     {
-      lib,
-      pkgs,
-      pkgsOlder,
-      packageName,
-      versionCriterion,
-      versionConfig,
+      dir,
+      exclude ? [ ],
     }:
-    if lib.versionAtLeast versionConfig versionCriterion then
-      pkgs."${packageName}${toString versionConfig}"
-    else
-      pkgsOlder."${packageName}${versionConfig}";
-  selectFromOlderPkgsInt =
-    {
-      pkgs,
-      pkgsOlder,
-      packageName,
-      versionCriterion,
-      versionConfig,
-    }:
-    if versionConfig < versionCriterion then
-      pkgsOlder."${packageName}${toString versionConfig}"
-    else
-      pkgs."${packageName}${toString versionConfig}";
+    let
+      entries = builtins.readDir dir;
+    in
+    builtins.filter (
+      name:
+      entries.${name} == "directory"
+      && builtins.substring 0 1 name != "_"
+      && !(builtins.elem name exclude)
+    ) (builtins.attrNames entries);
+
+  isAvailable =
+    pkgs: prefix: v:
+    (builtins.tryEval
+      (pkgs."${prefix}${toString v}" or (throw "Unavailable ${prefix}_${toString v}")).drvPath
+    ).success;
+
 }
