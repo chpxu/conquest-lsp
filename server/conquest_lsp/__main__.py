@@ -7,6 +7,7 @@ conquest-lsp --version        print the version
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
@@ -49,6 +50,7 @@ def main() -> int:
     if args and args != ["--stdio"]:
         print(__doc__)
         return 2
+    logging.basicConfig(format="%(levelname)s: %(message)s")
     return Server(sys.stdin.buffer, sys.stdout.buffer).run()
 
 

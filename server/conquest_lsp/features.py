@@ -67,7 +67,7 @@ def complete_input(
     block = doc.block_at(line)
     kind = block_kind(doc, block, db) if block else None
 
-    match = re.match(r"\s*%(block|endblock)\s+(" + WORD + ")$", prefix, re.I)
+    match = re.match(r"\s*%(block|endblock)\s+(" + WORD + ")$", prefix, re.IGNORECASE)
     if match:
         start = match.start(2)
         if match.group(1).lower() == "endblock":

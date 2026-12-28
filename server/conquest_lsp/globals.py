@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 from typing import TypedDict
@@ -47,7 +48,7 @@ QUOTES = set("\"'`")
 MAX_LINE = 256
 
 INTEGER = re.compile(r"[+-]?\d+")
-REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([edq][+-]?\d+|[+-]\d+)?", re.I)
+REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([edq][+-]?\d+|[+-]\d+)?", re.IGNORECASE)
 TRUE = {"t", "true", ".true.", "y", "yes"}
 FALSE = {"f", "false", ".false.", "n", "no"}
-LOGICAL = re.compile(r"\.?[tf][a-z]*\.?", re.I)
+LOGICAL = re.compile(r"\.?[tf][a-z]*\.?", re.IGNORECASE)

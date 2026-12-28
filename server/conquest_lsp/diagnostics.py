@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from .globals import ERROR, INTEGER, LOGICAL, REAL, WARNING, Column, Diagnostic
 from .parser import Token
-from .globals import Diagnostic, Column, ERROR, WARNING, INTEGER, REAL
 
 
 def count(number: int, noun: str) -> str:
@@ -68,4 +68,7 @@ def value_problem(text: str, kind: str) -> str | None:
         return f"an integer, not '{text}'"
     if kind == "real" and not REAL.fullmatch(text):
         return f"a real number, not '{text}'"
+
+    if kind == "logical" and not LOGICAL.fullmatch(text):
+        return f"T or F, not '{text}'"
     return None

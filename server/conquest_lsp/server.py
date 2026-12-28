@@ -1,23 +1,31 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import queue
-import sys
 import threading
-import traceback
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, BinaryIO, Callable
+from typing import Any, BinaryIO
+
+from .char import from_utf16, to_utf16, uri_to_path
 from .check_coords import CoordContext, check_coords
 from .check_input import InputChecker, coord_context, coord_path
 from .diagnostics import Diagnostic
 from .features import complete_input, describe, detail, hover_coords, hover_input
 from .parser import InputFile, parse_input, split_lines
 from .tags import TagDatabase
-from .char import uri_to_path, to_utf16, from_utf16
 
+METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR = -32601, -32602, -32603
 MAX_DIAGNOSTICS = 200
 INPUT_NAME = "conquest_input"
+logger = logging.getLogger(__name__)
+
+
+# https://realpython.com/ref/best-practices/exception-handling/
+class InvalidParams(Exception):
+    """The editor sent a request that cannot be handled by conquest-lsp"""
 
 
 class Workspace:
@@ -50,9 +58,7 @@ class Workspace:
         """The Conquest_input that names this coordinate file."""
         fallback = None
         for folder in (path.parent, path.parent.parent):
-            names = {
-                p for p in map(uri_to_path, self.open) if p and p.parent == folder
-            }  # perhaps not saved yet
+            names = {p for p in map(uri_to_path, self.open) if p and p.parent == folder}
             try:
                 names.update(folder.iterdir())
             except OSError:
@@ -68,7 +74,7 @@ class Workspace:
                 if target and os.path.abspath(target) == str(path):
                     return doc
                 if folder == path.parent and candidate.name.lower() == INPUT_NAME:
-                    fallback = doc  # e.g. coord_next.dat, written by the same run
+                    fallback = doc  # e.g. coord_next.dat, written by a CONQUEST run
         return fallback
 
     def context(self, path: Path | None) -> CoordContext:
@@ -125,8 +131,8 @@ class Server:
                     self.inbox.put(message)
                     if message.get("method") == "exit":
                         return
-        except Exception:
-            traceback.print_exc(file=sys.stderr)
+        except (OSError, ValueError):
+            logger.error("server/read_messages: error in reading JSON tags")
         finally:
             self.inbox.put(None)
 
@@ -160,22 +166,22 @@ class Server:
                     {
                         "id": ident,
                         "error": {
-                            "code": -32601,
+                            "code": METHOD_NOT_FOUND,
                             "message": f"Unsupported method: {method}",
                         },
                     }
                 )
             return
         try:
-            result = handler(message.get("params") or {})
-            if ident is not None:
-                self.send({"id": ident, "result": result})
-        except Exception as error:
-            traceback.print_exc(file=sys.stderr)
-            if ident is not None:
-                self.send(
-                    {"id": ident, "error": {"code": -32603, "message": str(error)}}
-                )
+            reply = {"result": handler(message.get("params") or {})}
+        except InvalidParams as error:
+            logger.warning("%s: %s", method, error)
+            reply = {"error": {"code": INVALID_PARAMS, "message": str(error)}}
+        except Exception as error:  # a bug in one request must not stop the server
+            logger.exception("%s failed", method)
+            reply = {"error": {"code": INTERNAL_ERROR, "message": repr(error)}}
+        if ident is not None:
+            self.send({"id": ident, **reply})
 
     def initialize(self, params: dict[str, Any]) -> dict[str, Any]:
         support = (
@@ -243,7 +249,7 @@ class Server:
             try:
                 self.publish(uri)
             except Exception:
-                traceback.print_exc(file=sys.stderr)
+                logger.exception("server/publish_all: could not check %s", uri)
 
     def publish(self, uri: str) -> None:
         lines = split_lines(self.workspace.open[uri][1])
@@ -281,12 +287,21 @@ class Server:
         )
 
     def locate(self, params: dict) -> tuple[str, str, int, int]:
-        uri = params["textDocument"]["uri"]
+        try:
+            uri = params["textDocument"]["uri"]
+            line = params["position"]["line"]
+            character = params["position"]["character"]
+        except (KeyError, TypeError) as error:
+            raise InvalidParams(
+                f"server/Server.locate: missing or malformed field: {error}"
+            ) from error
+        if uri not in self.workspace.open:
+            raise InvalidParams(f"server/Server.locate: file is not open: {uri}")
+
         text = self.workspace.open[uri][1]
         lines = split_lines(text)
-        line = params["position"]["line"]
         content = lines[line] if line < len(lines) else ""
-        return uri, text, line, from_utf16(content, params["position"]["character"])
+        return uri, text, line, from_utf16(content, character)
 
     def completion(self, params: dict) -> dict:
         uri, text, line, column = self.locate(params)

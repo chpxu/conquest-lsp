@@ -10,14 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "server"))
 
-from conquest_lsp.globals import *
 from conquest_lsp.char import *
-from conquest_lsp.check_coords import CoordContext, check_coords  # noqa: E402
-from conquest_lsp.check_input import InputChecker  # noqa: E402
-from conquest_lsp.features import complete_input, describe, hover_coords, hover_input  # noqa: E402
-from conquest_lsp.parser import parse_input, to_boolean, to_real, tokenize  # noqa: E402
-from conquest_lsp.server import Workspace, from_utf16, to_utf16, uri_to_path  # noqa: E402
-from conquest_lsp.tags import TagDatabase  # noqa: E402
+from conquest_lsp.check_coords import CoordContext, check_coords
+from conquest_lsp.check_input import InputChecker
+from conquest_lsp.features import complete_input, describe, hover_coords, hover_input
+from conquest_lsp.globals import *
+from conquest_lsp.parser import parse_input, to_boolean, to_real, tokenize
+from conquest_lsp.server import Workspace, from_utf16, to_utf16, uri_to_path
+from conquest_lsp.tags import TagDatabase
 
 DB = TagDatabase()
 SPECIES = (
@@ -217,6 +217,20 @@ class Coordinates(unittest.TestCase):
         )  # no Conquest_input to compare with
         self.assertEqual(self.codes(CELL + "1\n0 0 0\n"), [(4, "columns")])
         self.assertEqual(self.codes(CELL + "1\n0 0 0 1 T T 1\n"), [(4, "type")])
+
+    def test_extra_columns(self):
+        atom = "0 0 0 1 T T T"
+        self.assertEqual(
+            self.codes(f"10 0 0 0.0\n0 10 0 x\n0 0 10\n1\n{atom}\n"),
+            [(0, "columns"), (1, "columns")],
+        )
+        self.assertEqual(self.codes(CELL + f"1 14\n{atom}\n"), [(3, "columns")])
+        self.assertEqual(self.codes(CELL + f"1\n{atom} F\n"), [(4, "columns")])
+        # The other checks still run on a line with an extra column
+        self.assertEqual(
+            self.codes(f"10 1 0 0.0\n0 10 0\n0 0 10\n1\n{atom}\n"),
+            [(0, "columns"), (0, "lattice")],
+        )
 
     def test_cell_and_units(self):
         self.assertEqual(

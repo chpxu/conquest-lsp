@@ -1,13 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from .check_coords import CoordContext, check_coords
 from .diagnostics import check_columns, count, value_problem
-from .parser import Token, Block, Entry, InputFile, to_boolean, to_integer
+from .globals import ERROR, MAX_LINE, WARNING, Diagnostic
+from .parser import Block, Entry, InputFile, Token, to_boolean, to_integer
 from .tags import Tag, TagDatabase
-from .globals import ERROR, WARNING, Diagnostic, MAX_LINE
 
 GROUP_COLUMNS = [{"name": "atom", "type": "integer", "doc": "atom number"}]
 SPECIES_BLOCK, TABLE_BLOCK, GROUP_BLOCK, UNKNOWN_BLOCK = (

@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import json
 import re
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
-from importlib.resources import files
-from .globals import Rows, Column
+
+from .globals import Column, Rows
 
 BUNDLED = files(__package__) / "data"
 DATA = BUNDLED if BUNDLED.is_dir() else Path(__file__).resolve().parents[2] / "data"
@@ -64,7 +65,7 @@ class Tag:
     def accepts(self, value: str) -> bool:
         """Does a value match the listed options, as CONQUEST compares them?"""
         if self.pattern:
-            return re.fullmatch(self.pattern, value, re.I) is not None
+            return re.fullmatch(self.pattern, value, re.IGNORECASE) is not None
         if not self.options:
             return True
 

@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-from .globals import Diagnostic, ERROR, WARNING, TOLERANCE, LOGICAL
 from .diagnostics import check_columns, count
-from .parser import split_lines, split_row, to_integer, to_real
+from .globals import ERROR, TOLERANCE, WARNING, Diagnostic
+from .parser import Token, split_lines, split_row, to_integer, to_real
 
 AXES = "xyz"
 VECTOR = [{"name": n, "type": "real"} for n in AXES]
+TOTAL = [{"name": "NAtoms", "type": "integer"}]
 ATOM = [
     {"name": "x", "type": "real", "doc": "position along x"},
     {"name": "y", "type": "real", "doc": "position along y"},
@@ -63,9 +63,9 @@ def find_problems(text: str, context: CoordContext) -> list[Diagnostic]:
     for axis in range(3):
         number, line = lines[axis]
         row = split_row(line)
-        bad = check_columns(number, row[:3], VECTOR, f"Lattice vector {axis + 1}")
+        bad = check_columns(number, row, VECTOR, f"Lattice vector {axis + 1}")
         found += bad
-        if bad:
+        if any(d.severity == ERROR for d in bad):
             continue
         values = [to_real(t.text) or 0.0 for t in row[:3]]
         if values[axis] <= 0:
@@ -92,7 +92,8 @@ def find_problems(text: str, context: CoordContext) -> list[Diagnostic]:
             )
 
     number, line = lines[3]
-    head = split_row(line)[0]
+    row = split_row(line)
+    head = row[0]
     atoms = to_integer(head.text)
     if atoms is None or atoms < 1:
         found.append(
@@ -106,6 +107,7 @@ def find_problems(text: str, context: CoordContext) -> list[Diagnostic]:
             )
         )
         return found
+    found += check_columns(number, row, TOTAL, "Number of atoms")
     body = lines[4:]
     if len(body) < atoms:
         found.append(
@@ -135,55 +137,55 @@ def find_problems(text: str, context: CoordContext) -> list[Diagnostic]:
 
     suspicious: list[tuple[int, int, int]] = []
     for number, line in body[:atoms]:
-        row = split_row(line)[:7]  # anything further is ignored by CONQUEST
+        row = split_row(line)
         found += check_columns(number, row, ATOM, "Atom")
-        for token, column in zip(row[4:], ATOM[4:]):
-            if not LOGICAL.fullmatch(token.text):
-                found.append(
-                    Diagnostic(
-                        number,
-                        token.start,
-                        token.end,
-                        ERROR,
-                        f"Atom: {column['name']} must be T or F, not '{token.text}'",
-                        "type",
-                    )
-                )
-        if len(row) > 3:
-            species = to_integer(row[3].text)
-            if (
-                species is not None
-                and context.species is not None
-                and not 1 <= species <= context.species
-            ):
-                found.append(
-                    Diagnostic(
-                        number,
-                        row[3].start,
-                        row[3].end,
-                        ERROR,
-                        f"Species {species} is not defined: Conquest_input has "
-                        + f"General.NumberOfSpecies {context.species}",
-                        "species",
-                    )
-                )
-        position = [to_real(t.text) for t in row[:3]]
-        if len(position) == 3 and None not in position:
-            if context.fractional and all(abs(v) > 2 for v in position):
-                suspicious.append((number, row[0].start, row[2].end))
-            elif not context.fractional and all(abs(v) < 1 for v in position):
-                suspicious.append((number, row[0].start, row[2].end))
+        found += check_species(number, row, context)
+        if wrong_units(row, context):
+            suspicious.append((number, row[0].start, row[2].end))
 
-    if len(suspicious) > 2:
-        if context.fractional:
-            message = (
-                f"{len(suspicious)} atoms have positions well above 1, but fractional coordinates are expected; "
-                "set IO.FractionalAtomicCoords F for Cartesian positions"
-            )
-        else:
-            message = (
-                f"{len(suspicious)} atoms have positions below 1, but Cartesian coordinates are expected "
-                "(IO.FractionalAtomicCoords F)"
-            )
-        found.append(Diagnostic(*suspicious[0], WARNING, message, "units"))
+    if len(suspicious) <= 2:
+        return found
+    if context.fractional:
+        message = (
+            f"{len(suspicious)} atoms have positions well above 1, but fractional coordinates are expected; "
+            "set IO.FractionalAtomicCoords F for Cartesian positions"
+        )
+    else:
+        message = (
+            f"{len(suspicious)} atoms have positions below 1, but Cartesian coordinates are expected "
+            "(IO.FractionalAtomicCoords F)"
+        )
+    found.append(Diagnostic(*suspicious[0], WARNING, message, "units"))
     return found
+
+
+def check_species(
+    line: int, row: list[Token], context: CoordContext
+) -> list[Diagnostic]:
+    if (len(row) < 4) or context.species is None:
+        return []
+    species = to_integer(row[3].text)
+    if species is None or 1 <= species <= context.species:
+        return []
+    return [
+        Diagnostic(
+            line,
+            row[3].start,
+            row[3].end,
+            ERROR,
+            f"Species {species} is not defined: Conquest_input has "
+            + f"General.NumberOfSpecies {context.species}",
+            "species",
+        )
+    ]
+
+
+def wrong_units(row: list[Token], context: CoordContext) -> bool:
+    """Does a position look Cartesian when it should be fractional, or vice versa?"""
+    values = [to_real(t.text) for t in row[:3]]
+    position = [v for v in values if v is not None]
+    if len(position) < 3:
+        return False
+    if context.fractional:
+        return all(abs(v) > 2 for v in position)
+    return all(abs(v) < 1 for v in position)
