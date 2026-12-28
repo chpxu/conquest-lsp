@@ -9,9 +9,8 @@ syntax case ignore
 syntax match conquestCoordsAtom /^\s*\%([^[:space:],]\+[[:space:],]\+\)\{3}\S.*$/ contains=conquestCoordsPosition
 syntax match conquestCoordsPosition /^\s*\%([-+.0-9deq]\+[[:space:],]\+\)\{3}/ contained nextgroup=conquestCoordsSpecies
 syntax match conquestCoordsSpecies /\d\+\ze\%([[:space:],]\|$\)/ contained nextgroup=conquestCoordsMove,conquestCoordsFixed skipwhite
-syntax match conquestCoordsMove /\.\=t\a*\.\=\ze\%([[:space:],]\|$\)/ contained nextgroup=conquestCoordsMove,conquestCoordsFixed skipwhite
-syntax match conquestCoordsFixed /\.\=f\a*\.\=\ze\%([[:space:],]\|$\)/ contained nextgroup=conquestCoordsMove,conquestCoordsFixed skipwhite
-
+syntax match conquestCoordsMove /\.\=\%(true\|t\)\.\=\ze\%([[:space:],]\|$\)/ contained nextgroup=conquestCoordsMove,conquestCoordsFixed skipwhite
+syntax match conquestCoordsFixed /\.\=\%(false\|f\)\.\=\ze\%([[:space:],]\|$\)/ contained nextgroup=conquestCoordsMove,conquestCoordsFixed skipwhite
 syntax match conquestCoordsLattice /\%<4l^\s*\%([-+.0-9deq]\+[[:space:],]*\)\{3}/
 syntax match conquestCoordsCount /\%4l^\s*\d\+/
 

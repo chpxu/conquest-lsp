@@ -6,6 +6,10 @@ endif
 syntax case ignore
 
 syntax match conquestTag /^\s*\zs\a[[:alnum:]._-]*/ nextgroup=conquestBoolean,conquestNumber,conquestQuoted,conquestString skipwhite contains=conquestSection
+execute 'syntax match conquestTag /^\s*\zs' . conquest#tag_pattern(['boolean', 'presence'])
+      \ . '/ nextgroup=conquestBoolean skipwhite contains=conquestSection'
+execute 'syntax match conquestTag /^\s*\zs' . conquest#tag_pattern(['integer', 'real'])
+      \ . '/ nextgroup=conquestNumber skipwhite contains=conquestSection'
 syntax match conquestSection /\%(^\s*\)\@<=\a[[:alnum:]_-]*\ze\./ contained
 
 syntax match conquestString /[^[:space:]#!;][^#!;]*/ contained

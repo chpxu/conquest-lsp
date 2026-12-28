@@ -44,6 +44,22 @@ call s:expect(25, '9', 'conquestNumber')
 execute 'edit ' . fnameescape(s:root . '/tests/fixtures/bad/Conquest_input')
 call s:expect(14, 'silicon', 'conquestBlockComment')
 
+" A value of the wrong type is not coloured
+enew
+call setline(1, ['Spin.SpinPolarised Tfgvdg', 'spin.spinpolarised T', 'Grid.GridCutoff T',
+      \ 'Grid.GridCutoff 50', 'IO.Title Tfgvdg', 'My.Tag Tfgvdg', '%block Fe', 'Atom.SpinNeUp x', '%endblock'])
+set filetype=conquest
+call s:expect(1, 'SpinPolarised', 'conquestTag')
+call s:expect(1, 'Tfgvdg', '')
+call s:expect(2, 'T', 'conquestBoolean')
+call s:expect(3, 'T', '')
+call s:expect(4, '50', 'conquestNumber')
+call s:expect(5, 'Tfgvdg', 'conquestString')
+call s:expect(6, 'Tfgvdg', 'conquestString')
+call s:expect(8, 'SpinNeUp', 'conquestTag')
+call s:expect(8, 'x', 'conquestBlock') " no colour of its own
+bwipeout!
+
 " Recognised through IO.Coordinates, although the names say nothing
 for s:name in ['good/bccFe.in', 'bad/coords.dat']
   execute 'edit ' . fnameescape(s:root . '/tests/fixtures/' . s:name)
