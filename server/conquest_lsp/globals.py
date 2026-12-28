@@ -51,4 +51,4 @@ INTEGER = re.compile(r"[+-]?\d+")
 REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([edq][+-]?\d+|[+-]\d+)?", re.IGNORECASE)
 TRUE = {"t", "true", ".true.", "y", "yes"}
 FALSE = {"f", "false", ".false.", "n", "no"}
-LOGICAL = re.compile(r"\.?[tf][a-z]*\.?", re.IGNORECASE)
+LOGICAL = re.compile(r"\.?(t|f|true|false)\.?", re.IGNORECASE)

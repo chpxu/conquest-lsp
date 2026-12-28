@@ -218,6 +218,14 @@ class Coordinates(unittest.TestCase):
         self.assertEqual(self.codes(CELL + "1\n0 0 0\n"), [(4, "columns")])
         self.assertEqual(self.codes(CELL + "1\n0 0 0 1 T T 1\n"), [(4, "type")])
 
+    def test_flags(self):
+        for flags in ("T T F", "t f T", ".true. .FALSE. T", "True false .f."):
+            self.assertEqual(self.codes(CELL + f"1\n0 0 0 1 {flags}\n"), [], flags)
+        for flag in ("Fish", "TF", "Txyz", "yes"):
+            self.assertEqual(
+                self.codes(CELL + f"1\n0 0 0 1 T T {flag}\n"), [(4, "type")], flag
+            )
+
     def test_extra_columns(self):
         atom = "0 0 0 1 T T T"
         self.assertEqual(
@@ -267,6 +275,18 @@ class CoordinateFile(unittest.TestCase):
             )  # unsaved edit
             self.assertEqual(codes(uri), ["coordinates"])
             self.assertEqual(codes(other), ["species"])
+
+            def reported(coords):
+                space.open[other] = ("conquest_coords", coords)
+                return [(d.severity, d.message) for d in space.diagnose(uri)]
+
+            [(severity, message)] = reported(CELL + "1 14\n0 0 0 1 T T T\n")
+            self.assertEqual(severity, WARNING)
+            self.assertIn("geom.xyz, line 4", message)
+            [(severity, message)] = reported(CELL + "1 14\n0 0 0 1 T T Fish\n")
+            self.assertEqual(severity, ERROR)
+            self.assertIn("line 5", message)
+            self.assertIn("(and 1 more)", message)
 
 
 class Features(unittest.TestCase):

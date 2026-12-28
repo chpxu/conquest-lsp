@@ -512,16 +512,13 @@ class InputChecker:
             return
         if boolean(self.doc, self.db, "IO.PdbIn"):
             return
-        errors = [
-            d
-            for d in check_coords(text, coord_context(self.doc, self.db))
-            if d.severity == ERROR
-        ]
-        if errors:
-            more = f" (and {len(errors) - 1} more)" if len(errors) > 1 else ""
+        problems = check_coords(text, coord_context(self.doc, self.db))
+        if problems:
+            worst = min(problems, key=lambda d: (d.severity, d.line))  # errors first
+            more = f" (and {len(problems) - 1} more)" if len(problems) > 1 else ""
             self.add(
                 *at,
-                ERROR,
-                f"{entry.value}, line {errors[0].line + 1}: {errors[0].message}{more}",
+                worst.severity,
+                f"{entry.value}, line {worst.line + 1}: {worst.message}{more}",
                 "coordinates",
             )
