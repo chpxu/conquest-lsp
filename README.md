@@ -1,9 +1,10 @@
 # conquest-lsp
 
-A Python3 LSP and syntax highlighter for input files of the large-scale DFT software [CONQUEST](https://github.com/OrderN/CONQUEST-release) for Neovim 0.11+ and Emacs 29.1+. This includes: `Conquest_input` and CONQUEST coordinate files.
+A Python3 LSP and syntax highlighter for input files of the large-scale DFT software [CONQUEST](https://github.com/OrderN/CONQUEST-release). This includes: `Conquest_input` and CONQUEST coordinate files.
 
 It features
 
+- **Highlighting**: complete highlighting support for numbers, booleans, strings tags and blocks
 - **Completion**: `%blocks`, tags, option values and file discovery (e.g. for `IO.Coordinates`)
 - **Diagnostics**: unknown or repeated tags, wrong types and options, unclosed or missing blocks, bad columns, comments inside blocks, a missing coordinate file; mismatched atom counts or species numbers; Incorrect coordinates file
 - **Hover**: accepted values, description and default values for `Conquest_input`; formatting for coordinate files
@@ -15,10 +16,13 @@ This plugin also features limited coordinate file detection. Since there is no s
 3. `Conquest_coord` file is assumed to be in the CONQUEST coordinate format
 4. `md.position` for molecular dynamics with CONQUEST
 
+Support is provided for (Neo)vim, Emacs and VSCode (and its derivatives).
+
 ## Installation
 
+### Neovim
+
 - Neovim 0.11+
-- Python >= 3.10
 
 ### Lazy.nvim
 
@@ -29,20 +33,36 @@ This plugin also features limited coordinate file detection. Since there is no s
 },
 ```
 
-Alternatively, you can clone the repo somewhere and then use it directly, see [Configuration][#configuration] below. I will produce a proper binary soon. 
-
-
-### Emacs 
+### Emacs
 
 Requires Emacs 29.1 or later (for Eglot support). Recommended stuff:
+
 - Syntax highlighting: [Flymake](https://www.gnu.org/software/emacs/manual/html_node/emacs/Flymake.html)
 - Diagnostics: [Eldoc](https://www.gnu.org/software/emacs/manual/html_node/emacs/Programming-Language-Doc.html) with [markdown-mode](https://github.com/jrblevin/markdown-mode)
 - Completion: [corfu](https://github.com/minad/corfu) or [company](https://company-mode.github.io/)
 
+### VSCode
+
+Install the binary, and then the VSIX, see [VSCode README](./vscode/README.md).
+
 ## Configuration
 
-Because the format specification is fixed, this plugin works out of the box. This plugin searches for specific tags from the docs and CONQUEST code.
+This plugin should work out of the box once the binary is installed - it has no external dependencies. Autocomplete, autosuggest and completion is done from a pre-generated tag database before every release, which searches the docs and Fortran codebase for information.
 
+You may add your own tags to the database using JSON if the repo hasn't caught up: an example `my_tags.json` looks like:
+
+```json
+{
+  "tags": {
+    "My.NewTag": {
+      "type": "real",
+      "default": "0.5",
+      "doc": "Description shown on hover."
+    }
+  }
+```
+
+In Nvim, you would then do
 
 ```lua
 
@@ -53,54 +73,64 @@ vim.lsp.config("conquest", {
 -- Do this if you have issues with PATH or want to use directly from a cloned repo:
 --vim.lsp.config("conquest", { cmd = { "/path/to/conquest-lsp" } })
 
+vim.lsp.enable("conquest") -- add this to your vim config
 ```
-An example `my_tags.json` looks like:
-
-```json 
-{
-  "tags": {
-    "My.NewTag": {
-      "type": "real",
-      "default": "0.5",
-      "doc": "Description shown on hover."
-    }
-  }
-
-```
-
 
 If you name your subsequent input files the same way, e.g. for high-throughput computing, you can also fix specific file names as coordinate files:
 
-```
+```lua
 vim.filetype.add { filename = { ["coords.dat"] = "conquest_coords" } }
 ```
 
-### Emacs 
+### Emacs
 
 Copy `emacs/conquest-mode.el` to your Emacs config. Then add this to your `init.el` or appropriate:
-```el 
-(add-to-list 'load-path "~/path/to/conquest-lsp/emacs")
+
+```elisp
+(add-to-list 'load-path "~/path/to/conquest-mode.el")
 (require 'conquest-mode)
 
 (add-hook 'conquest-mode-hook #'eglot-ensure)
 (add-hook 'conquest-coords-mode-hook #'eglot-ensure)
 ```
+
 If you use `lsp-mode` instead, replace `#'eglot-ensure` with `#'lsp-deferred` in both lines above.
 
+If Emacs cannot find `conquest-lsp`, give its full path:
 
-## Development 
+```elisp
+(setq conquest-server-command '("/full/path/to/conquest-lsp"))
+```
+
+## Development
 
 Development is done primarily on NixOS. The default devShell exposes the built `conquest-lsp` package as well as generic Nix-related stuff I have built as part of my [`devflake`](https://github.com/chpxu/development-flake).
-```sh 
-nix develop 
+
+```sh
+nix develop
 nix flake check # Runs check and unit tests
 vim -Nu NONE -es -S tests/test_vim.vim   # detection and highlighting tests for n/vim
 ```
 
 Current information on tags and blocks is extracted from the [CONQUEST docs and code](https://conquest.readthedocs.io). This can be updated by running:
-```sh 
+
+```sh
 git clone https://github.com/OrderN/CONQUEST-release # clone or pull if you haven't already
 python3 tools/generate_tags.py /path/to/CONQUEST-release # updates data/tags.json
 ```
 
-Open a PR with your changes!
+For VSCode extension development, first exit any devshells and run `nix develop .#js` to enter an environment with NodeJS and npm (currently defaulting to NodeJS 24). Then `cd` into `vscode/`
+
+```sh
+npm install
+npm run compile
+npm run package
+```
+
+Then you can install the generated VSIX to test the LSP.
+
+Finally, open a PR with your changes!
+
+## AI Disclaimer
+
+The vast majority of the code was generated by AI, then modified by me and verified by me to be working as intended (at least in Neovim and VSCode/ium). Work is ongoing to improve code quality and correctness up to my standards.

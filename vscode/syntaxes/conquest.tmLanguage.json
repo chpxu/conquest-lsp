@@ -1,0 +1,589 @@
+{
+  "name": "CONQUEST input",
+  "scopeName": "source.conquest",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#block"
+    },
+    {
+      "include": "#tag"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "match": "[#!;].*$",
+      "name": "comment.line.conquest",
+      "captures": {
+        "0": {
+          "patterns": [
+            {
+              "match": "\\b(?:TODO|FIXME|NOTE|XXX)\\b",
+              "name": "keyword.other.todo.conquest"
+            }
+          ]
+        }
+      }
+    },
+    "block": {
+      "begin": "(?i)^\\s*(%block)(?=\\s|$)\\s*([^\\s#!;]*)[^#!;]*([#!;].*)?$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.block.conquest"
+        },
+        "2": {
+          "name": "entity.name.function.block.conquest"
+        },
+        "3": {
+          "name": "comment.line.conquest"
+        }
+      },
+      "end": "(?i)^\\s*(%endblock)(?=[\\s#!;]|$)[^\\S\\n]*([^\\s#!;]*)",
+      "endCaptures": {
+        "1": {
+          "name": "keyword.control.block.conquest"
+        },
+        "2": {
+          "name": "entity.name.function.block.conquest"
+        }
+      },
+      "patterns": [
+        {
+          "match": "[#!;].*$",
+          "name": "invalid.illegal.comment.conquest"
+        },
+        {
+          "include": "#row"
+        },
+        {
+          "include": "#tag"
+        }
+      ]
+    },
+    "row": {
+      "match": "^\\s*[-+.\\d][^#!;]*",
+      "captures": {
+        "0": {
+          "patterns": [
+            {
+              "match": "(?i)(?<![^\\s,])[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?(?=[\\s,]|$)",
+              "name": "constant.numeric.conquest"
+            },
+            {
+              "match": "(?<![^\\s,])[A-Za-z][^\\s,]*",
+              "name": "string.unquoted.label.conquest"
+            }
+          ]
+        }
+      }
+    },
+    "tag": {
+      "patterns": [
+        {
+          "match": "(?i)^\\s*(?=(?:AtomMove\\.CGLineMin)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:safe[^\\s#!;]*|back[^\\s#!;]*|adap[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:AtomMove\\.OptCellMethod)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:1|2|3)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:AtomMove\\.TypeOfRun)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:static|cg|sqnm|lbfgs|md|pulay)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Basis\\.BasisSet)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:blips|PAOs)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:cDFT\\.Type)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:1|2)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Diag\\.ELPASolver)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:ELPA1|ELPA2)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Diag\\.SmearingType)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:0|1)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:DM\\.SolutionMethod)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:ordern[^\\s#!;]*|diagon[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:EXX\\.Grid)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:coarse|standard|fine)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:EXX\\.PoissonSolver)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?-i:fftw|isf)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:EXX\\.Scheme)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:1|2|3)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.BlockAssign)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:Hilbert|Raster)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.DistanceUnits)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:a0[^\\s#!;]*|bo[^\\s#!;]*|a[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.EnergyUnits)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:Ha|Ry|eV)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.LoadBalance)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:atoms|partitions|supportfunctions)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.MemoryUnits)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:kB|MB|GB)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.PartitionMethod)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:File|Hilbert)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.PseudopotentialType)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:haman[^\\s#!;]*|siest[^\\s#!;]*|plato[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:MD\\.Barostat)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?-i:none|pr|mttk)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:MD\\.CellConstraint)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?-i:fixed|volume|xyz)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:MD\\.Ensemble)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?-i:nve[^\\s#!;]*|nvt[^\\s#!;]*|npt[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:MD\\.nYoshida)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:1|3|5|7|15|25|125|625)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:MD\\.Thermostat)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:none|nhc|svr)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:MD\\.VariableTemperatureMethod)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:linear)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Process\\.BandStrucAxis)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:n[^\\s#!;]*|x[^\\s#!;]*|y[^\\s#!;]*|z[^\\s#!;]*|a[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Process\\.CoordFormat)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:xyz[^\\s#!;]*|cel[^\\s#!;]*|xsf[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Process\\.Job)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:pos[^\\s#!;]*|coo[^\\s#!;]*|chg[^\\s#!;]*|cha[^\\s#!;]*|den[^\\s#!;]*|ban[^\\s#!;]*|ter[^\\s#!;]*|th|stm[^\\s#!;]*|dos[^\\s#!;]*|pdo[^\\s#!;]*|pro[^\\s#!;]*|str[^\\s#!;]*|bst[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Process\\.RotatePDOSAngle)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:deg|rad)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Process\\.RotatePDOSMode)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:0|1|2|3)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:SC\\.SurfaceNormal)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:x[^\\s#!;]*|y[^\\s#!;]*|z[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:XL\\.Integrator)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?-i:velocityVerlet|Verlet)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.Pseudopotential|AtomMove\\.AppendCoords|AtomMove\\.AtomicStress|AtomMove\\.CalcStress|AtomMove\\.Debug|AtomMove\\.ExtendedLagrangian|AtomMove\\.FIRE|AtomMove\\.FixCentreOfMass|AtomMove\\.FullStress|AtomMove\\.OldBuffer|AtomMove\\.OptCell|AtomMove\\.PulaySimpleStep|AtomMove\\.QuenchMD|AtomMove\\.ReadVelocity|AtomMove\\.ResetCG|AtomMove\\.RestartRun|AtomMove\\.ReuseDM|AtomMove\\.ReuseInvS|AtomMove\\.ReuseSFcoeff|AtomMove\\.RigidBonds|AtomMove\\.SkipEarlyDM|AtomMove\\.StopOnEmptyBundle|AtomMove\\.TestAllForces|AtomMove\\.TestForces|AtomMove\\.WriteExtXYZ|AtomMove\\.WriteXSF|Basis\\.AnalyticBlipIntegrals|Basis\\.FlagNewAngular|Basis\\.LoadCoeffs|Basis\\.MultisiteSF|Basis\\.OnsiteBlipsAnalytic|Basis\\.PAOs_StoreAllAtomsInCell|Basis\\.ReadSupportSpec|Basis\\.SpinDependentSF|Basis\\.SymmetryBreaking|Basis\\.TestBasisGrad_H|Basis\\.TestBasisGrad_S|Basis\\.TestBasisGradBoth|Basis\\.TestBasisGradients|Basis\\.TestBasisGradTot|Basis\\.UsePulayForPAOs|cDFT\\.Perform_cDFT|DeltaSCF\\.LocalExcitation|Diag\\.AdjustEf|Diag\\.ELPA_GPU|Diag\\.GammaCentred|Diag\\.IntegerOccs|Diag\\.KspaceLines|Diag\\.MPMesh|Diag\\.PaddingHmatrix|Diag\\.UseELPA|DM\\.ConstantMu|DM\\.DFTplusU|DM\\.WriteOccMat|EXX\\.Debug|EXX\\.DynamicAllocation|EXX\\.Filter|EXX\\.GTO|EXX\\.GTOPoisson|EXX\\.Overlap|EXX\\.PAOCartesian|General\\.CalcPol|General\\.DFT_D2|General\\.DifferentFunctional|General\\.LoadDM|General\\.LoadInvS|General\\.LoadRho|General\\.NeutralAtom|General\\.NeutralAtomProjector|General\\.NewRun|General\\.only_Dispersion|General\\.PAOFromFiles|General\\.vdWDFT|Grid\\.ReadBlocks|IO\\.AtomChargeOutput|IO\\.BackTraceOn|IO\\.CheckInitialAtomicDistances|IO\\.DumpBibTeX|IO\\.DumpChargeDensity|IO\\.DumpESPot|IO\\.DumpHarPot|IO\\.DumpL|IO\\.DumpMatrices|IO\\.DumpPSPot|IO\\.DumpTotPot|IO\\.DumpXCPot|IO\\.FractionalAtomicCoords|IO\\.MatrixFile\\.BinaryFormat|IO\\.MatrixFile\\.BinaryFormat\\.Dump|IO\\.MatrixFile\\.BinaryFormat\\.Grab|IO\\.MatrixFile\\.RankFromZero|IO\\.outputWF|IO\\.PdbIn|IO\\.PdbOut|IO\\.TimeAllProcessors|IO\\.TimingOn|IO\\.WFRangeRelative|IO\\.write_proj_DOS|IO\\.WriteOutToASEFile|IO\\.WriteOutToFile|IO\\.WriteTimeFile|MD\\.BaroDebug|MD\\.CalculateXLMass|MD\\.CellNHC|MD\\.HeatFlux|MD\\.TDEP|MD\\.ThermoDebug|MD\\.VariableTemperature|minE\\.DeltaSCF|minE\\.GlobalTolerance|minE\\.MixedLSelfConsistent|minE\\.PreconditionBlips|minE\\.SelfConsistent|minE\\.VaryBasis|MM\\.UseGemm|Multisite\\.LFD|Multisite\\.LFD\\.MixLFDSCF|Multisite\\.LFD\\.NonSCF|Multisite\\.LFD\\.ReadTVEC|Multisite\\.LFD\\.UpdateWithAtomicDensity|Multisite\\.LFD\\.UseChemPsub|Multisite\\.nonminimal|Multisite\\.Smear|Process\\.ExpandRange|Process\\.outputWF_by_kpoint|Process\\.outputWF_real|Process\\.pDOS_l_resolved|Process\\.pDOS_lm_resolved|Process\\.RotatePDOS|Process\\.RotatePDOSDebug|Process\\.TotalIntegratedDOS|Process\\.WFRangeRelative|Process\\.WriteForces|Process\\.WriteSpinMoments|SC\\.AbsResidual|SC\\.AbsResidual\\.Fractional|SC\\.BeckeAtomicRadii|SC\\.BeckeWeights|SC\\.ContinueOnSCFail|SC\\.KerkerPreCondition|SC\\.LinearMixingSC|SC\\.MakeInitialChargeFromK|SC\\.OutputAveragePotential|SC\\.ResetDensOnAtomMove|SC\\.SurfaceDipoleCorrection|SC\\.SurfaceDipoleInternal|SC\\.WaveDependentMetric|Spin\\.FixSpin|Spin\\.SpinPolarised|XL\\.Dissipation|XL\\.LoadX|XL\\.PropagateL|XL\\.PropagateX|IO\\.FractionalCoordinates)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:(\\.true\\.|\\.false\\.|true|false|yes|no|[tfyn])(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "constant.language.boolean.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.InvSRange|Atom\\.LFDRange|Atom\\.MultisiteRange|Atom\\.NonLocalFactor|Atom\\.NumberOfSupports|Atom\\.SpinNeDn|Atom\\.SpinNeUp|Atom\\.SupportFunctionRange|Atom\\.SupportGridSpacing|Atom\\.ValenceCharge|AtomMove\\.BufferSize|AtomMove\\.EnthalpyTolerance|AtomMove\\.Fire_f_alpha|AtomMove\\.Fire_f_dec|AtomMove\\.Fire_f_inc|AtomMove\\.FireAlpha|AtomMove\\.FireMaxStep|AtomMove\\.FireNBelowThresh|AtomMove\\.FireNMaxSlowQMD|AtomMove\\.FireNMin|AtomMove\\.InitialChargeDensity|AtomMove\\.IonTemperature|AtomMove\\.LBFGSHistory|AtomMove\\.MaxForceTol|AtomMove\\.MaxSQNMStep|AtomMove\\.McWeenyFreq|AtomMove\\.NumSteps|AtomMove\\.OptCell\\.EnTol|AtomMove\\.OutputFreq|AtomMove\\.QMDAlpha|AtomMove\\.StressTolerance|AtomMove\\.TargetPressure|AtomMove\\.TestForceAtom|AtomMove\\.TestForceDelta|AtomMove\\.TestForceDirection|AtomMove\\.TestSpecificForce|AtomMove\\.Timestep|AtomMove\\.XsfFreq|AtomMove\\.XyzFreq|Basis\\.PaoKspaceOlCutoff|Basis\\.PaoKspaceOlGridspace|Basis\\.PaoNormFlag|Basis\\.PGaussExponent|Basis\\.SGaussExponent|cDFT\\.MaxIterations|cDFT\\.NumberAtomGroups|cDFT\\.Tolerance|DeltaSCF\\.HOMOLimit|DeltaSCF\\.HOMOThresh|DeltaSCF\\.LUMOLimit|DeltaSCF\\.LUMOThresh|DeltaSCF\\.SourceChannel|DeltaSCF\\.SourceLevel|DeltaSCF\\.SourceNFold|DeltaSCF\\.TargetChannel|DeltaSCF\\.TargetLevel|DeltaSCF\\.TargetNFold|DFT\\-D2_range|Diag\\.BlockSizeC|Diag\\.BlockSizeR|Diag\\.dk|Diag\\.EfStepFiness|Diag\\.ELPA_API|Diag\\.GaussianHeight|Diag\\.KProcGroups|Diag\\.kT|Diag\\.MaxBrktSteps|Diag\\.MaxEfIter|Diag\\.MPMeshX|Diag\\.MPMeshY|Diag\\.MPMeshZ|Diag\\.MPOrder|Diag\\.MPShiftX|Diag\\.MPShiftY|Diag\\.MPShiftZ|Diag\\.NElecLess|Diag\\.NumKptLines|Diag\\.NumKpts|Diag\\.ProcCols|Diag\\.ProcRows|DM\\.InvSDeltaOmegaTolerance|DM\\.InvSMaxSteps|DM\\.InvSTolerance|DM\\.L_range|DM\\.LinTol|DM\\.LVariations|DM\\.MaxPulay|DM\\.MaxPulayStepSize|DM\\.MinPulayStepSize|DM\\.mu|EXX\\.Alpha|EXX\\.Cutoff|EXX\\.FFTWEwaldAlpha|EXX\\.FilterGrid|EXX\\.FilterThreshold|EXX\\.GridSpacing|EXX\\.IntegRadius|EXX\\.MethodSCF|EXX\\.StartAfterIter|EXX\\.SXrange|EXX\\.Xrange|General\\.AverageAtomicDiameter|General\\.EwaldAccuracy|General\\.FunctionalType|General\\.GapThreshold|General\\.MaxAtomsPartition|General\\.MaxTempMatrices|General\\.MaxTime|General\\.MixXCGGAInOut|General\\.NetCharge|General\\.NeutralAtomProjectorMaxL|General\\.NPartitionsX|General\\.NPartitionsY|General\\.NPartitionsZ|General\\.NumberOfSpecies|General\\.PolDir|General\\.RNGSeed|General\\.TimeThreshold|Grid\\.GridCutoff|Grid\\.GridSpacing|Grid\\.InBlockX|Grid\\.InBlockY|Grid\\.InBlockZ|Grid\\.PointsAlongX|Grid\\.PointsAlongY|Grid\\.PointsAlongZ|IO\\.AtomOutputThreshold|IO\\.DumpFreq\\.DMM|IO\\.DumpFreq\\.SCF|IO\\.DumpFreq\\.SFcoeff|IO\\.InitAtomicDistance_max|IO\\.InitAtomicDistance_min|IO\\.Iprint|IO\\.Iprint_basis|IO\\.Iprint_DM|IO\\.Iprint_exx|IO\\.Iprint_gen|IO\\.Iprint_index|IO\\.Iprint_init|IO\\.Iprint_intgn|IO\\.Iprint_mat|IO\\.Iprint_MD|IO\\.Iprint_MDdebug|IO\\.Iprint_minE|IO\\.Iprint_ops|IO\\.Iprint_pseudo|IO\\.Iprint_SC|IO\\.Iprint_time|IO\\.MatrixFile\\.FileIndex|IO\\.max_wf_E|IO\\.maxnoWF|IO\\.min_wf_E|MD\\.BoxMass|MD\\.BulkModulusEst|MD\\.EquilPress|MD\\.EquilSteps|MD\\.FinalTemperature|MD\\.InitialTemperature|MD\\.nMTS|MD\\.nNHC|MD\\.PDrag|MD\\.tauP|MD\\.tauPEquil|MD\\.tauT|MD\\.tauTEquil|MD\\.TDrag|MD\\.VariableTemperatureRate|minE\\.EnergyTolerance|minE\\.ExpectedEnergyReduction|minE\\.InitStep_paomin|minE\\.LTolerance|minE\\.SCTolerance|minE\\.SupportVariations|Multisite\\.LFD\\.ChemP|Multisite\\.LFD\\.kT|Multisite\\.LFD\\.Min\\.MaxIteration|Multisite\\.LFD\\.Min\\.ThreshD|Multisite\\.LFD\\.Min\\.ThreshE|Multisite\\.LFD\\.Min\\.ThreshEnergyRise|Multisite\\.nonminimal\\.offset|Multisite\\.Smear\\.Center|Multisite\\.Smear\\.FunctionType|Multisite\\.Smear\\.Shift|Multisite\\.Smear\\.Width|Process\\.max_DOS_E|Process\\.max_wf_E|Process\\.MaxZ|Process\\.min_DOS_E|Process\\.min_wf_E|Process\\.MinZ|Process\\.n_atoms_pDOS|Process\\.n_DOS|Process\\.noWF|Process\\.RepeatX|Process\\.RepeatY|Process\\.RepeatZ|Process\\.RotatePDOS\\.NumAtoms|Process\\.SampleX|Process\\.SampleY|Process\\.SampleZ|Process\\.sigma_DOS|RigidBonds\\.MaxIterRATTLE|RigidBonds\\.MaxIterSHAKE|RigidBonds\\.NumberOfGroups|RigidBonds\\.RATTLETol|RigidBonds\\.SearchRange|RigidBonds\\.SHAKETol|SC\\.DiscontinuityLocation|SC\\.KerkerFactor|SC\\.LateStageReset|SC\\.LinearMixingEnd|SC\\.LinearMixingFactor|SC\\.LinearMixingFactor_SpinDown|SC\\.MaxEarly|SC\\.MaxIters|SC\\.MaxPulay|SC\\.MetricFactor|SC\\.MinIters|SC\\.Threshold\\.Reset|Spin\\.Magn|Spin\\.NeDN|Spin\\.NeUP|STM\\.BiasVoltage|STM\\.FermiOffset|STM\\.Sigma|vdWDFT\\.LDAFunctionalType|XL\\.Kappa|XL\\.MaxDissipation|XL\\.ResetFreq)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?)(?=[\\s#!;]|$)))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "constant.numeric.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.Local|Atom\\.NonLocal|AtomMove\\.OptCell\\.Constraint|Basis\\.InitBlipFlag|Basis\\.PaoInfoFile|Basis\\.SupportPaoFile|Basis\\.SupportSpecFile|Diag\\.ELPA2Kernel|EXX\\.FFTWSolver|IO\\.Blocks|IO\\.Coordinates|IO\\.OutputFile|IO\\.Partitions|IO\\.PdbAltLoc|IO\\.PdbTemplate|IO\\.TimeFileRoot|IO\\.Title|Process\\.ChargeStub|Process\\.Coordinates|Process\\.OutputFormat|Process\\.RootFile|RigidBonds\\.File)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:(\"[^\"]*\"|'[^']*'|`[^`]*`)|([^\\s#!;](?:[^#!;]*[^\\s#!;])?)))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "string.quoted.conquest"
+            },
+            "4": {
+              "name": "string.unquoted.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:[a-z][\\w.-]*)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:(\\.true\\.|\\.false\\.|true|false|yes|no|[tfyn])(?=\\s*(?:[#!;]|$))|([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?)(?=[\\s#!;]|$)|(\"[^\"]*\"|'[^']*'|`[^`]*`)|([^\\s#!;](?:[^#!;]*[^\\s#!;])?)))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "constant.language.boolean.conquest"
+            },
+            "4": {
+              "name": "constant.numeric.conquest"
+            },
+            "5": {
+              "name": "string.quoted.conquest"
+            },
+            "6": {
+              "name": "string.unquoted.conquest"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

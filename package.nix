@@ -5,7 +5,6 @@
 
 python3Packages.buildPythonApplication {
   pname = "conquest-lsp";
-  # The same line that hatchling reads
   version = (lib.importTOML ./pyproject.toml).project.version;
   pyproject = true;
 

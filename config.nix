@@ -6,5 +6,6 @@ _: {
       uv.enable = true;
       uv.ruff = true;
     };
+    js.enable = true;
   };
 }

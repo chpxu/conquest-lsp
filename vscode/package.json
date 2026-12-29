@@ -1,0 +1,119 @@
+{
+  "name": "conquest-lsp",
+  "displayName": "CONQUEST",
+  "description": "Highlighting, completion and checks for CONQUEST input files",
+  "version": "0.1.0",
+  "publisher": "chpxu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chpxu/conquest-lsp.git",
+    "directory": "vscode"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "CONQUEST",
+    "DFT"
+  ],
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "workspaceContains:**/Conquest_input*"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The server path is not read from the settings of an untrusted folder.",
+      "restrictedConfigurations": [
+        "conquest.server.path"
+      ]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "conquest",
+        "aliases": [
+          "CONQUEST input"
+        ],
+        "filenamePatterns": [
+          "Conquest_input*"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "conquest_coords",
+        "aliases": [
+          "CONQUEST coordinates"
+        ],
+        "filenamePatterns": [
+          "Conquest_coord*",
+          "coord_next.dat",
+          "md.position"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "conquest",
+        "scopeName": "source.conquest",
+        "path": "./syntaxes/conquest.tmLanguage.json"
+      },
+      {
+        "language": "conquest_coords",
+        "scopeName": "source.conquest.coords",
+        "path": "./syntaxes/conquest_coords.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "CONQUEST",
+      "properties": {
+        "conquest.server.path": {
+          "type": "string",
+          "default": "conquest-lsp",
+          "markdownDescription": "Command that starts the language server. Give a full path if VS Code cannot find `conquest-lsp`."
+        },
+        "conquest.extraTags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "JSON files that describe additional tags, in the same format as `data/extra_tags.json`."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "conquest.restartServer",
+        "title": "Restart Language Server",
+        "category": "CONQUEST"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p . --noEmit && npm run bundle -- --sourcemap",
+    "watch": "tsc -w -p .",
+    "vscode:prepublish": "tsc -p . --noEmit && npm run bundle -- --minify",
+    "package": "vsce package --no-dependencies",
+    "bundle": "esbuild src/extension.ts --bundle --platform=node --target=node24 --format=cjs --external:vscode --outfile=out/extension.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "1.82.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.6.0"
+  },
+  "allowScripts": {
+    "@vscode/vsce-sign@2.1.1": true,
+    "keytar@7.9.0": true
+  }
+}

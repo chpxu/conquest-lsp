@@ -1,0 +1,49 @@
+{
+  "name": "CONQUEST coordinates",
+  "scopeName": "source.conquest.coords",
+  "patterns": [
+    {
+      "match": "(?i)^\\s*([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?)(?=[\\s,]|$)[\\s,]+([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?)(?=[\\s,]|$)[\\s,]+([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?)(?=[\\s,]|$)(?:[\\s,]+(\\d+)(?=[\\s,]|$)(?:[\\s,]+(?:(\\.?(?:true|t)\\.?)|(\\.?(?:false|f)\\.?))(?=[\\s,]|$)(?:[\\s,]+(?:(\\.?(?:true|t)\\.?)|(\\.?(?:false|f)\\.?))(?=[\\s,]|$)(?:[\\s,]+(?:(\\.?(?:true|t)\\.?)|(\\.?(?:false|f)\\.?))(?=[\\s,]|$))?)?)?)?",
+      "captures": {
+        "1": {
+          "name": "constant.numeric.position.conquest"
+        },
+        "2": {
+          "name": "constant.numeric.position.conquest"
+        },
+        "3": {
+          "name": "constant.numeric.position.conquest"
+        },
+        "4": {
+          "name": "entity.name.type.species.conquest"
+        },
+        "5": {
+          "name": "constant.language.boolean.move.conquest"
+        },
+        "7": {
+          "name": "constant.language.boolean.move.conquest"
+        },
+        "9": {
+          "name": "constant.language.boolean.move.conquest"
+        },
+        "6": {
+          "name": "keyword.other.fixed.conquest"
+        },
+        "8": {
+          "name": "keyword.other.fixed.conquest"
+        },
+        "10": {
+          "name": "keyword.other.fixed.conquest"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(\\d+)(?=\\s|$)(?!\\s+\\S+\\s+\\S)",
+      "captures": {
+        "1": {
+          "name": "support.constant.count.conquest"
+        }
+      }
+    }
+  ]
+}
