@@ -86,7 +86,7 @@ vim.filetype.add { filename = { ["coords.dat"] = "conquest_coords" } }
 
 Copy `emacs/conquest-mode.el` to your Emacs config. Then add this to your `init.el` or appropriate:
 
-```el
+```elisp
 (add-to-list 'load-path "~/path/to/conquest-mode.el")
 (require 'conquest-mode)
 
