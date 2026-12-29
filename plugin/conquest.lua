@@ -12,7 +12,7 @@ end
 vim.lsp.enable "conquest"
 
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "conquest", "conquest_coords" },
+  pattern = { "conquest", "conquest_coords", "conquest_ion" },
   once = true,
   callback = function()
     local config = vim.lsp.config.conquest

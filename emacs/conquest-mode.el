@@ -11,6 +11,8 @@
 ;;   (add-hook 'conquest-coords-mode-hook #'eglot-ensure)
 ;;
 ;; or #'lsp-deferred for lsp-mode.
+;;
+;; Conquest_ion_input uses `conquest-ion-mode', which also runs
 
 ;;; Code:
 
@@ -54,6 +56,15 @@
   (setq-local comment-start-skip "[#!;]+[ \t]*")
   ;; nil: also highlight comments and strings; t: ignore case
   (setq-local font-lock-defaults '(conquest-font-lock-keywords nil t)))
+
+;;; Conquest_ion_input, for MakeIonFiles
+
+;; The syntax, and so the highlighting, is the same as in Conquest_input
+;;;###autoload
+(define-derived-mode conquest-ion-mode conquest-mode "CONQUEST-ion"
+  "Major mode for Conquest_ion_input.")
+
+(put 'conquest-ion-mode 'eglot-language-id "conquest_ion")
 
 ;;; Coordinate files
 
@@ -106,6 +117,8 @@
 ;;;###autoload
 (add-to-list 'auto-mode-alist '("/Conquest_input[^/]*\\'" . conquest-mode))
 ;;;###autoload
+(add-to-list 'auto-mode-alist '("/Conquest_ion_input[^/]*\\'" . conquest-ion-mode))
+;;;###autoload
 (add-to-list 'auto-mode-alist
              '("/\\(?:Conquest_coord[^/]*\\|coord_next\\.dat\\|md\\.position\\)\\'"
                . conquest-coords-mode))
@@ -116,7 +129,7 @@
 (defvar eglot-server-programs)
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs
-               (cons '(conquest-mode conquest-coords-mode)
+               (cons '(conquest-ion-mode conquest-mode conquest-coords-mode)
                      (lambda (&rest _) conquest-server-command))))
 
 ;; Also register with lsp-mode, if it is loaded
@@ -127,10 +140,11 @@
 (with-eval-after-load 'lsp-mode
   (add-to-list 'lsp-language-id-configuration '(conquest-mode . "conquest"))
   (add-to-list 'lsp-language-id-configuration '(conquest-coords-mode . "conquest_coords"))
+  (add-to-list 'lsp-language-id-configuration '(conquest-ion-mode . "conquest_ion"))
   (lsp-register-client
    (make-lsp-client
     :new-connection (lsp-stdio-connection (lambda () conquest-server-command))
-    :major-modes '(conquest-mode conquest-coords-mode)
+    :major-modes '(conquest-mode conquest-coords-mode conquest-ion-mode)
     :server-id 'conquest-lsp)))
 
 (provide 'conquest-mode)
