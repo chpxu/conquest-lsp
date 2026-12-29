@@ -4,7 +4,7 @@
 
 Writes vscode/syntaxes/*.tmLanguage.json.
 
-Run after changing data/tags.json or data/extra_tags.json.
+Run after changing data/tags.json, data/extra_tags.json or data/ion_tags.json.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "server"))
 
+from conquest_lsp.check_ion_input import IonTagDatabase
 from conquest_lsp.tags import Tag, TagDatabase
 
 OUT = ROOT / "vscode" / "syntaxes"
@@ -110,15 +111,17 @@ def tag_rules(tags: list[Tag]) -> list[Rule]:
     ]
 
 
-def input_grammar(tags: list[Tag]) -> Rule:
+def input_grammar(db: TagDatabase, name: str, scope_name: str) -> Rule:
+    """Conquest_input and Conquest_ion_input differ only in their tags."""
+    tags = [t for t in db.tags.values() if not t.is_block]
     block_name = {
         "1": scope("keyword.control.block"),
         "2": scope("entity.name.function.block"),
     }
     todo = {"match": r"\b(?:TODO|FIXME|NOTE|XXX)\b", **scope("keyword.other.todo")}
     return {
-        "name": "CONQUEST input",
-        "scopeName": "source.conquest",
+        "name": name,
+        "scopeName": scope_name,
         "patterns": [
             {"include": "#comment"},
             {"include": "#block"},
@@ -191,10 +194,12 @@ def coords_grammar() -> Rule:
 
 
 def main() -> int:
-    tags = [t for t in TagDatabase().tags.values() if not t.is_block]
     OUT.mkdir(parents=True, exist_ok=True)
     for name, grammar in {
-        "conquest": input_grammar(tags),
+        "conquest": input_grammar(TagDatabase(), "CONQUEST input", "source.conquest"),
+        "conquest_ion": input_grammar(
+            IonTagDatabase(), "CONQUEST ion input", "source.conquest.ion"
+        ),
         "conquest_coords": coords_grammar(),
     }.items():
         path = OUT / f"{name}.tmLanguage.json"

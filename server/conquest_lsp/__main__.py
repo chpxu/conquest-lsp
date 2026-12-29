@@ -11,6 +11,7 @@ import logging
 import sys
 from pathlib import Path
 
+from . import __version__
 from .char import path_to_uri
 from .globals import ERROR
 from .server import Server, Workspace
@@ -45,7 +46,7 @@ def main() -> int:
     if args[:1] == ["--check"]:
         return check(args[1:])
     if args == ["--version"]:
-        print("0.1.0")
+        print(__version__)
         return 0
     if args and args != ["--stdio"]:
         print(__doc__)

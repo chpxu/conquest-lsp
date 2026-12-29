@@ -4,10 +4,24 @@ version = "0.1.0"
 authors = [{ name = "Chung", email = "dev.chpxu@outlook.com" }]
 description = "LSP and syntax highlighter for the linear scaling DFT program, CONQUEST."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.10"
+keywords = ["CONQUEST", "DFT", "language server", "LSP"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Text Editors",
+]
+
+[project.scripts]
+conquest-lsp = "conquest_lsp.__main__:main"
+
 [project.urls]
-Homepage = "https://github.com/chpxu/conquest.nvim"
-Issues = "https://github.com/chpxu/conquest.nvim/issues"
+Homepage = "https://github.com/chpxu/conquest-lsp"
+Issues = "https://github.com/chpxu/conquest-lsp/issues"
 
 [tool.basedpyright]
 extraPaths = ["."]
@@ -82,17 +96,14 @@ force-exclude = '''
 '''
 
 [build-system]
-requires = ["hatchling>=1.26"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
-[project.scripts]
-conquest-lsp = "conquest_lsp.__main__:main"
 
 [tool.hatch.build.targets.sdist]
-packages = ["server/conquest_lsp"]
+only-include = ["data", "server", "tests"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["server/conquest_lsp"]
-
 
 [tool.hatch.build.targets.wheel.force-include]
 "data" = "conquest_lsp/data"

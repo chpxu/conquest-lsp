@@ -9,6 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, BinaryIO
 
+from . import __version__
 from .char import from_utf16, to_utf16, uri_to_path
 from .check_coords import CoordContext, check_coords
 from .check_input import InputChecker, coord_context, coord_path
@@ -232,7 +233,7 @@ class Server:
                 "completionProvider": {"triggerCharacters": [".", "%", " "]},
                 "hoverProvider": True,
             },
-            "serverInfo": {"name": "conquest-lsp", "version": "0.1.0"},
+            "serverInfo": {"name": "conquest-lsp", "version": __version__},
         }
 
     def on_shutdown(self, _params: dict[str, Any]) -> None:

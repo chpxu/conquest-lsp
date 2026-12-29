@@ -143,6 +143,14 @@ git clone https://github.com/OrderN/CONQUEST-release # clone or pull if you have
 python3 tools/generate_tags.py /path/to/CONQUEST-release # updates data/tags.json
 ```
 
+`data/ion_tags.json`, the tags for `Conquest_ion_input`, is written by hand. After changing any tag file, update the VSCode grammars:
+
+```sh
+python3 tools/generate_grammars.py # updates vscode/syntaxes
+```
+
+To build the Python package, set the version in `pyproject.toml` and run `uv build` or `python3 -m build`.
+
 For VSCode extension development, first exit any devshells and run `nix develop .#js` to enter an environment with NodeJS and npm (currently defaulting to NodeJS 24). Then `cd` into `vscode/`
 
 ```sh

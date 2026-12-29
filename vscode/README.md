@@ -1,6 +1,6 @@
 # CONQUEST LSP for VS Code/Codium
 
-Syntax highlighting, completion, hover and diagnostics for input files of the DFT code [CONQUEST](https://github.com/OrderN/CONQUEST-release): `Conquest_input` and coordinate files.
+Syntax highlighting, completion, hover and diagnostics for input files of the DFT code [CONQUEST](https://github.com/OrderN/CONQUEST-release): `Conquest_input`, `Conquest_ion_input` and coordinate files.
 
 ## Requirements
 

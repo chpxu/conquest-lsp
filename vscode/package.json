@@ -22,7 +22,8 @@
   },
   "main": "./out/extension.js",
   "activationEvents": [
-    "workspaceContains:**/Conquest_input*"
+    "workspaceContains:**/Conquest_input*",
+    "workspaceContains:**/Conquest_ion_input*"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -46,6 +47,16 @@
         "configuration": "./language-configuration.json"
       },
       {
+        "id": "conquest_ion",
+        "aliases": [
+          "CONQUEST ion input"
+        ],
+        "filenamePatterns": [
+          "Conquest_ion_input*"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
         "id": "conquest_coords",
         "aliases": [
           "CONQUEST coordinates"
@@ -62,6 +73,11 @@
         "language": "conquest",
         "scopeName": "source.conquest",
         "path": "./syntaxes/conquest.tmLanguage.json"
+      },
+      {
+        "language": "conquest_ion",
+        "scopeName": "source.conquest.ion",
+        "path": "./syntaxes/conquest_ion.tmLanguage.json"
       },
       {
         "language": "conquest_coords",

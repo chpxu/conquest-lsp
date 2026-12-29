@@ -1,0 +1,225 @@
+{
+  "name": "CONQUEST ion input",
+  "scopeName": "source.conquest.ion",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#block"
+    },
+    {
+      "include": "#tag"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "match": "[#!;].*$",
+      "name": "comment.line.conquest",
+      "captures": {
+        "0": {
+          "patterns": [
+            {
+              "match": "\\b(?:TODO|FIXME|NOTE|XXX)\\b",
+              "name": "keyword.other.todo.conquest"
+            }
+          ]
+        }
+      }
+    },
+    "block": {
+      "begin": "(?i)^\\s*(%block)(?=\\s|$)\\s*([^\\s#!;]*)[^#!;]*([#!;].*)?$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.block.conquest"
+        },
+        "2": {
+          "name": "entity.name.function.block.conquest"
+        },
+        "3": {
+          "name": "comment.line.conquest"
+        }
+      },
+      "end": "(?i)^\\s*(%endblock)(?=[\\s#!;]|$)[^\\S\\n]*([^\\s#!;]*)",
+      "endCaptures": {
+        "1": {
+          "name": "keyword.control.block.conquest"
+        },
+        "2": {
+          "name": "entity.name.function.block.conquest"
+        }
+      },
+      "patterns": [
+        {
+          "match": "[#!;].*$",
+          "name": "invalid.illegal.comment.conquest"
+        },
+        {
+          "include": "#row"
+        },
+        {
+          "include": "#tag"
+        }
+      ]
+    },
+    "row": {
+      "match": "^\\s*[-+.\\d][^#!;]*",
+      "captures": {
+        "0": {
+          "patterns": [
+            {
+              "match": "(?i)(?<![^\\s,])[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?(?=[\\s,]|$)",
+              "name": "constant.numeric.conquest"
+            },
+            {
+              "match": "(?<![^\\s,])[A-Za-z][^\\s,]*",
+              "name": "string.unquoted.label.conquest"
+            }
+          ]
+        }
+      }
+    },
+    "tag": {
+      "patterns": [
+        {
+          "match": "(?i)^\\s*(?=(?:General\\.PSFormat)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:(onc|ham|hgh|gth)[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.BasisSize)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:minimal|small|medium|large|full|none)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.ZetaForm)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:(spl|com)[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.Cutoffs)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:default|ra[^\\s#!;]*|en[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.EnergyUnits)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([\"'`]?(?:(ha|ev)[^\\s#!;]*)[\"'`]?)(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "support.constant.option.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:IO\\.PlotOutput|General\\.UseVl|Atom\\.Perturbative_Polarised|Atom\\.UseVl)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:(\\.true\\.|\\.false\\.|true|false|yes|no|[tfyn])(?=\\s*(?:[#!;]|$))))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "constant.language.boolean.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:IO\\.Iprint|General\\.NumberOfSpecies|General\\.SemicoreEnergy|General\\.SCFMixing|General\\.SCFMaxIters|General\\.SolverStep|General\\.SolverMaxIters|General\\.KBThresh|Atom\\.PAO_N_Shells|Atom\\.dE_large_radius|Atom\\.dE_small_radius|Atom\\.dE_large_radius_semicore_hgh|Atom\\.SemicoreEnergy|Atom\\.ShallowEnergy|Atom\\.PolarisedN|Atom\\.PolarisedL|Atom\\.WidthConfine|Atom\\.PrefacConfine|Atom\\.RegularSpacing|Mesh\\.Alpha|Mesh\\.Beta)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?)(?=[\\s#!;]|$)))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "constant.numeric.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:Atom\\.PseudopotentialFile|Atom\\.VKBFile|Atom\\.BasisBlock)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:(\"[^\"]*\"|'[^']*'|`[^`]*`)|([^\\s#!;](?:[^#!;]*[^\\s#!;])?)))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "string.quoted.conquest"
+            },
+            "4": {
+              "name": "string.unquoted.conquest"
+            }
+          }
+        },
+        {
+          "match": "(?i)^\\s*(?=(?:[a-z][\\w.-]*)(?:[\\s=:]|$))([a-z][\\w-]*(?=\\.))?([\\w.-]+)(?:[\\s=:]+(?:(\\.true\\.|\\.false\\.|true|false|yes|no|[tfyn])(?=\\s*(?:[#!;]|$))|([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[edq][+-]?\\d+|[+-]\\d+)?)(?=[\\s#!;]|$)|(\"[^\"]*\"|'[^']*'|`[^`]*`)|([^\\s#!;](?:[^#!;]*[^\\s#!;])?)))?",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.section.conquest"
+            },
+            "2": {
+              "name": "variable.parameter.tag.conquest"
+            },
+            "3": {
+              "name": "constant.language.boolean.conquest"
+            },
+            "4": {
+              "name": "constant.numeric.conquest"
+            },
+            "5": {
+              "name": "string.quoted.conquest"
+            },
+            "6": {
+              "name": "string.unquoted.conquest"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

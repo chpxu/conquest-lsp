@@ -12,6 +12,7 @@ import { isCoordinateFile } from "./coordinates";
 
 const INPUT = "conquest";
 const COORDS = "conquest_coords";
+const ION = "conquest_ion";
 
 let client: LanguageClient | undefined;
 
@@ -26,7 +27,7 @@ async function startServer(): Promise<void> {
     "CONQUEST",
     { command },
     {
-      documentSelector: [INPUT, COORDS].flatMap((language) => [
+      documentSelector: [INPUT, COORDS, ION].flatMap((language) => [
         { language, scheme: "file" },
         { language, scheme: "untitled" },
       ]),
@@ -72,6 +73,7 @@ async function detectCoordinates(document: TextDocument): Promise<void> {
     uri.scheme !== "file" ||
     languageId === INPUT ||
     languageId === COORDS ||
+    languageId === ION ||
     recognised.has(uri.fsPath) ||
     !(await isCoordinateFile(uri.fsPath)) ||
     document.isClosed
