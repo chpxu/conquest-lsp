@@ -12,6 +12,13 @@ from typing import Any, BinaryIO
 from .char import from_utf16, to_utf16, uri_to_path
 from .check_coords import CoordContext, check_coords
 from .check_input import InputChecker, coord_context, coord_path
+from .check_ion_input import (
+    IonInputChecker,
+    IonTagDatabase,
+    hover_ion,
+    is_ion_input,
+    parse_ion_input,
+)
 from .diagnostics import Diagnostic
 from .features import complete_input, describe, detail, hover_coords, hover_input
 from .parser import InputFile, parse_input, split_lines
@@ -31,6 +38,7 @@ class InvalidParams(Exception):
 class Workspace:
     def __init__(self, db: TagDatabase):
         self.db: TagDatabase = db
+        self.ion_db: IonTagDatabase = IonTagDatabase()
         self.open: dict[str, tuple[str, str]] = {}
 
     def read(self, path: Path) -> str | None:
@@ -53,6 +61,11 @@ class Workspace:
         if name.lower().startswith(INPUT_NAME):
             return True
         return self.open.get(uri, ("", ""))[0] == "conquest"
+
+    def is_ion(self, uri: str) -> bool:
+        path = uri_to_path(uri)
+        name = path.name if path else uri.rsplit("/", 1)[-1]
+        return is_ion_input(name, self.open.get(uri, ("", ""))[0])
 
     def input_for(self, path: Path) -> InputFile | None:
         """The Conquest_input that names this coordinate file."""
@@ -84,7 +97,14 @@ class Workspace:
     def diagnose(self, uri: str) -> list[Diagnostic]:
         text = self.open[uri][1]
         path = uri_to_path(uri)
-        if self.is_input(uri):
+        if self.is_ion(uri):
+            found = IonInputChecker(
+                parse_ion_input(text),
+                self.ion_db,
+                path.parent if path else None,
+                self.read,
+            ).run()
+        elif self.is_input(uri):
             found = InputChecker(
                 parse_input(text), self.db, path.parent if path else None, self.read
             ).run()
@@ -305,15 +325,20 @@ class Server:
 
     def completion(self, params: dict) -> dict:
         uri, text, line, column = self.locate(params)
-        if not self.workspace.is_input(uri):
+        doc: InputFile
+        db: TagDatabase
+        if self.workspace.is_ion(uri):
+            doc, db = parse_ion_input(text), self.workspace.ion_db
+        elif self.workspace.is_input(uri):
+            doc, db = parse_input(text), self.workspace.db
+        else:
             return {"isIncomplete": False, "items": []}
-        doc = parse_input(text)
         path = uri_to_path(uri)
         content = doc.lines[line] if line < len(doc.lines) else ""
         items = []
         for found in complete_input(
             doc,
-            self.workspace.db,
+            db,
             path.parent if path else None,
             line,
             column,
@@ -338,7 +363,11 @@ class Server:
 
     def hover(self, params: dict) -> dict | None:
         uri, text, line, column = self.locate(params)
-        if self.workspace.is_input(uri):
+        if self.workspace.is_ion(uri):
+            found = hover_ion(
+                parse_ion_input(text), self.workspace.ion_db, line, column
+            )
+        elif self.workspace.is_input(uri):
             found = hover_input(parse_input(text), self.workspace.db, line, column)
         else:
             found = hover_coords(

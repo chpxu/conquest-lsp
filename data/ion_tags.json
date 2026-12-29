@@ -1,0 +1,260 @@
+{
+  "_help": [
+    "Tags for Conquest_ion_input, the input of MakeIonFiles. Written by hand from tools/BasisGeneration/read_module.f90 in CONQUEST.",
+    "The fields are the same as in extra_tags.json. Atom.* and Mesh.* tags belong in a species block, and the rest outside.",
+    "'options' are offered by completion. 'pattern' decides what is accepted, because MakeIonFiles often compares only the first few letters."
+  ],
+  "tags": {
+    "IO.Iprint": {
+      "type": "integer",
+      "source": "source",
+      "default": "0",
+      "doc": "How much MakeIonFiles prints. Larger values print more detail; the highest used in the code is 6."
+    },
+    "IO.PlotOutput": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F",
+      "doc": "Also write the PAOs and other radial functions to files for plotting."
+    },
+    "General.NumberOfSpecies": {
+      "type": "integer",
+      "source": "source",
+      "default": "1",
+      "doc": "Number of species to generate ion files for."
+    },
+    "General.PSFormat": {
+      "type": "string",
+      "source": "source",
+      "default": "oncvpsp",
+      "options": [
+        "oncvpsp",
+        "hamann",
+        "hgh",
+        "gth"
+      ],
+      "pattern": "(onc|ham|hgh|gth).*",
+      "doc": "Pseudopotential format: `oncvpsp` (same as `hamann`) or `hgh` (same as `gth`). Only the first three letters are compared."
+    },
+    "General.UseVl": {
+      "type": "boolean",
+      "source": "source",
+      "default": "F",
+      "doc": "Default for Atom.UseVl in every species block."
+    },
+    "General.SemicoreEnergy": {
+      "type": "real",
+      "source": "source",
+      "default": "-1.0",
+      "doc": "Default for Atom.SemicoreEnergy in every species block, in Hartree. It should be negative."
+    },
+    "General.SCFMixing": {
+      "type": "real",
+      "source": "source",
+      "default": "0.5",
+      "doc": "Fraction of the new charge density mixed in at each step of the atomic SCF cycle."
+    },
+    "General.SCFMaxIters": {
+      "type": "integer",
+      "source": "source",
+      "default": "200",
+      "doc": "Maximum number of iterations in the atomic SCF cycle."
+    },
+    "General.SolverStep": {
+      "type": "real",
+      "source": "source",
+      "default": "0.1",
+      "doc": "Largest energy step, in Hartree, used when searching for an eigenvalue of the radial Schrodinger equation."
+    },
+    "General.SolverMaxIters": {
+      "type": "integer",
+      "source": "source",
+      "default": "200",
+      "doc": "Maximum number of iterations when solving the radial Schrodinger equation."
+    },
+    "General.KBThresh": {
+      "type": "real",
+      "source": "source",
+      "default": "1e-8",
+      "doc": "Size below which a projector is treated as zero, which sets the projector radius. Only used with HGH/GTH pseudopotentials."
+    },
+    "SpeciesLabels": {
+      "type": "block",
+      "source": "source",
+      "required": true,
+      "columns": [
+        {
+          "name": "species",
+          "type": "integer",
+          "doc": "species index, from 1 to General.NumberOfSpecies"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "doc": "species label, and the name of its %block"
+        }
+      ],
+      "rows": {
+        "tag": "General.NumberOfSpecies",
+        "exact": true
+      },
+      "doc": "One line per species: its number and its label. Each label needs a %block of the same name."
+    },
+    "Atom.PseudopotentialFile": {
+      "type": "string",
+      "source": "source",
+      "path": true,
+      "doc": "Pseudopotential input file: the ONCVPSP input (such as Si.in), or the HGH/GTH parameters (such as Si.hgh)."
+    },
+    "Atom.VKBFile": {
+      "type": "string",
+      "source": "source",
+      "path": true,
+      "doc": "File with the potentials and projectors from the patched ONCVPSP code (such as Si.pot). Required for ONCVPSP pseudopotentials, and not read for HGH/GTH."
+    },
+    "Atom.BasisSize": {
+      "type": "string",
+      "source": "source",
+      "default": "medium",
+      "options": [
+        "minimal",
+        "small",
+        "medium",
+        "large",
+        "full"
+      ],
+      "pattern": "minimal|small|medium|large|full|none",
+      "doc": "Size of the default basis, used when there is no Atom.BasisBlock:\n\n- minimal: single zeta (SZ)\n- small: single zeta and polarisation (SZP)\n- medium: double zeta, single polarisation (DZP)\n- large, or full: triple zeta, triple polarisation (TZTP)"
+    },
+    "Atom.BasisBlock": {
+      "type": "string",
+      "source": "source",
+      "default": "none",
+      "doc": "Name of the %block that specifies the basis set. It has Atom.PAO_N_Shells lines of `n l nzeta`, then the same number of lines of radii (or energies, with Atom.Cutoffs energy), with one value per zeta. The same number of lines of `width prefactor` may follow."
+    },
+    "Atom.PAO_N_Shells": {
+      "type": "integer",
+      "source": "source",
+      "default": "0",
+      "doc": "Number of shells in Atom.BasisBlock, including any polarisation shells. Required with Atom.BasisBlock."
+    },
+    "Atom.ZetaForm": {
+      "type": "string",
+      "source": "source",
+      "default": "split",
+      "options": [
+        "split",
+        "compress"
+      ],
+      "pattern": "(spl|com).*",
+      "doc": "How the second and later zetas are made: `split` for split norm, `compress` for compressed functions. Only the first three letters are compared."
+    },
+    "Atom.Cutoffs": {
+      "type": "string",
+      "source": "source",
+      "default": "default",
+      "options": [
+        "default",
+        "radii",
+        "energy"
+      ],
+      "pattern": "default|ra.*|en.*",
+      "doc": "How PAO cutoffs are set: `radii` shares radii between shells, `energy` shares the energy shift due to confinement. The short forms `ra` and `en` are also accepted. In Atom.BasisBlock, this decides whether the values are radii (Bohr) or energies (Hartree)."
+    },
+    "Atom.EnergyUnits": {
+      "type": "string",
+      "source": "source",
+      "default": "Ha",
+      "options": [
+        "Ha",
+        "eV"
+      ],
+      "pattern": "(ha|ev).*",
+      "doc": "Units of the Atom.dE_* energy shifts."
+    },
+    "Atom.dE_large_radius": {
+      "type": "real",
+      "source": "source",
+      "default": "0.00073498 Ha, or 0.02 eV",
+      "doc": "Energy shift that sets the largest PAO radius of each shell, in Atom.EnergyUnits."
+    },
+    "Atom.dE_small_radius": {
+      "type": "real",
+      "source": "source",
+      "default": "0.073498 Ha, or 2 eV",
+      "doc": "Energy shift that sets the smallest PAO radius of each shell, in Atom.EnergyUnits."
+    },
+    "Atom.dE_large_radius_semicore_hgh": {
+      "type": "real",
+      "source": "source",
+      "default": "1e-6 Ha, or 2.72e-5 eV",
+      "doc": "Energy shift that sets the radius of semi-core shells with HGH/GTH pseudopotentials, in Atom.EnergyUnits."
+    },
+    "Atom.SemicoreEnergy": {
+      "type": "real",
+      "source": "source",
+      "default": "General.SemicoreEnergy",
+      "doc": "Valence states below this energy, in Hartree, are treated as semi-core states. It should be negative."
+    },
+    "Atom.ShallowEnergy": {
+      "type": "real",
+      "source": "source",
+      "default": "-0.152",
+      "doc": "If the highest occupied state is above this energy, in Hartree, the energy shift for the largest radius is doubled."
+    },
+    "Atom.Perturbative_Polarised": {
+      "type": "boolean",
+      "source": "source",
+      "default": "T, when there is a polarisation shell",
+      "doc": "Make the polarisation shell by perturbing a valence shell, rather than by solving the Schrodinger equation. Only possible with one polarisation shell."
+    },
+    "Atom.PolarisedN": {
+      "type": "integer",
+      "source": "source",
+      "default": "outermost occupied shell with l < 2",
+      "doc": "n of the shell that is perturbed to make the polarisation shell. Set it together with Atom.PolarisedL."
+    },
+    "Atom.PolarisedL": {
+      "type": "integer",
+      "source": "source",
+      "default": "outermost occupied shell with l < 2",
+      "doc": "l of the shell that is perturbed to make the polarisation shell. Set it together with Atom.PolarisedN."
+    },
+    "Atom.UseVl": {
+      "type": "boolean",
+      "source": "source",
+      "default": "General.UseVl",
+      "doc": "Use the potential for l, rather than l+1, when perturbing a shell to make the polarisation shell."
+    },
+    "Atom.WidthConfine": {
+      "type": "real",
+      "source": "source",
+      "default": "1.0",
+      "doc": "Default width of the exponential confinement, for shells not given their own in Atom.BasisBlock."
+    },
+    "Atom.PrefacConfine": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0",
+      "doc": "Default prefactor of the exponential confinement, for shells not given their own in Atom.BasisBlock. Zero means no confinement."
+    },
+    "Atom.RegularSpacing": {
+      "type": "real",
+      "source": "source",
+      "default": "0.01",
+      "doc": "Spacing, in Bohr, of the regular grid used to write the PAOs and potentials."
+    },
+    "Mesh.Alpha": {
+      "type": "real",
+      "source": "source",
+      "default": "log(1.012)",
+      "doc": "Exponent of the logarithmic radial mesh."
+    },
+    "Mesh.Beta": {
+      "type": "real",
+      "source": "source",
+      "default": "0.0005",
+      "doc": "Prefactor of the logarithmic radial mesh."
+    }
+  }
+}
