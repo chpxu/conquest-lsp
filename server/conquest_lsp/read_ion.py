@@ -30,6 +30,16 @@ class Ion:
     def npao(self) -> int:
         return sum(2 * orbital.l + 1 for orbital in self.orbitals)
 
+    @property
+    def sz(self) -> int:
+        shells = {(o.n, o.l) for o in self.orbitals if o.population > 0}
+        return sum(2 * l + 1 for _, l in shells)
+
+    @property
+    def szp(self) -> int:
+        shells = {(o.n, o.l) for o in self.orbitals}
+        return sum(2 * l + 1 for _, l in shells)
+
     @classmethod
     def parse(cls, lines: Iterator[str]) -> Ion:
         """Read as far as the last PAO. Raises ValueError if the format is wrong."""

@@ -1,12 +1,22 @@
 from __future__ import annotations
 
+import itertools
 from collections.abc import Callable
 from pathlib import Path
 
 from .check_coords import CoordContext, check_coords
 from .diagnostics import check_columns, count, value_problem
 from .globals import ERROR, MAX_LINE, WARNING, Diagnostic
-from .parser import Block, Entry, InputFile, Token, to_boolean, to_integer
+from .output_files import numbered, processes, runs
+from .parser import (
+    Block,
+    Entry,
+    InputFile,
+    Token,
+    to_boolean,
+    to_integer,
+    to_real,
+)
 from .read_ion import Ion, IonCache
 from .tags import Tag, TagDatabase
 
@@ -114,7 +124,9 @@ class InputChecker:
         self.check_blocks()
         self.check_block_needs()
         self.check_species()
+        self.check_multisite()
         self.check_trial_vectors()
+        self.check_saved_matrices()
         self.check_groups()
         self.check_coordinates()
         return self.found
@@ -470,14 +482,14 @@ class InputChecker:
                 "species",
             )
 
-    def supports_entry(self, species: int) -> Entry | None:
-        """Atom.NumberOfSupports for a species, if it is set."""
+    def species_entry(self, species: int, name: str) -> Entry | None:
+        """An Atom.* setting for a species, if it has a value."""
         labels = self.doc.find_block("ChemicalSpeciesLabel")
         for _, row in labels.rows if labels else []:
             if len(row) > 2 and to_integer(row[0].text) == species:
                 block = self.doc.find_block(row[2].text)
                 for entry in block.entries if block else []:
-                    if entry.name.text.lower() == "atom.numberofsupports":
+                    if entry.name.text.lower() == name.lower():
                         return entry if entry.values else None
         return None
 
@@ -488,6 +500,103 @@ class InputChecker:
         if number == 0 and species in self.ions:
             return self.ions[species].npao
         return number if number and number > 0 else None
+
+    def supports_entry(self, species: int) -> Entry | None:
+        return self.species_entry(species, "Atom.NumberOfSupports")
+
+    def check_multisite(self) -> None:
+        """Settings for multi-site and on-site support functions."""
+        total = integer(self.doc, self.db, "General.NumberOfSpecies")
+        labels = self.doc.find_block("ChemicalSpeciesLabel")
+        if labels is None or not boolean(self.doc, self.db, "Basis.MultisiteSF"):
+            return
+        species: dict[int, tuple[int, Token]] = {}
+        for line, row in labels.rows[:total]:
+            number = to_integer(row[0].text)
+            if number is not None and len(row) > 2:
+                species.setdefault(number, (line, row[2]))
+        for number, (line, label) in species.items():
+            if self.doc.find_block(label.text) is None:
+                self.add(
+                    line,
+                    label.start,
+                    label.end,
+                    ERROR,
+                    f"Basis.MultisiteSF needs a block for each species: add %block {label.text}",
+                    "missing-block",
+                )
+            self.check_ranges(number)
+        loaded = self.loading("Basis.LoadCoeffs") is not None
+        if not loaded and species and all(map(self.uncontracted, species)):
+            entry = self.doc.find("Basis.MultisiteSF")
+            if entry:
+                self.add(
+                    entry.line,
+                    entry.name.start,
+                    entry.name.end,
+                    ERROR,
+                    "Basis.MultisiteSF needs fewer support functions than PAOs: "
+                    + "set Atom.NumberOfSupports for each species",
+                    "multisite",
+                )
+            return
+        for number, (line, label) in species.items():
+            problem = self.supports_problem(number, loaded)
+            if problem is None:
+                continue
+            entry = self.supports_entry(number)
+            block = self.doc.find_block(label.text)
+            if entry:
+                at = (entry.line, entry.values[0].start, entry.values[-1].end)
+            elif block and block.label:
+                at = (block.line, block.label.start, block.label.end)
+            else:
+                at = (line, label.start, label.end)
+            unset = "" if entry else "Atom.NumberOfSupports is not set. "
+            self.add(*at, ERROR, f"{unset}{label.text} {problem}", "multisite")
+
+    def check_ranges(self, species: int) -> None:
+        inner = self.species_entry(species, "Atom.MultisiteRange")
+        outer = self.species_entry(species, "Atom.LFDRange")
+        if inner is None or outer is None:
+            return  # Atom.LFDRange defaults to Atom.MultisiteRange
+        small, large = to_real(inner.values[0].text), to_real(outer.values[0].text)
+        if small is not None and large is not None and large < small:
+            self.add(
+                outer.line,
+                outer.values[0].start,
+                outer.values[0].end,
+                WARNING,
+                f"Atom.LFDRange should be at least Atom.MultisiteRange, which is {inner.values[0].text}",
+                "multisite",
+            )
+
+    def uncontracted(self, species: int) -> bool:
+        """Does a species have as many support functions as PAOs?"""
+        entry = self.supports_entry(species)
+        number = to_integer(entry.values[0].text) if entry else 0
+        ion = self.ions.get(species)
+        return number == 0 or (ion is not None and number == ion.npao)
+
+    def supports_problem(self, species: int, loaded: bool) -> str | None:
+        """Why CONQUEST would reject the number of multi-site support functions."""
+        ion, number = self.ions.get(species), self.supports(species)
+        if ion is None or number is None or number == ion.sz:
+            return None
+        if number > ion.npao:
+            return f"has only {count(ion.npao, 'PAO')}, so it cannot have {number} support functions"
+        if not boolean(self.doc, self.db, "Multisite.nonminimal"):
+            return f"needs {count(ion.sz, 'support function')} (SZ size), not {number}, unless Multisite.nonminimal is T"
+        trial = all(
+            boolean(self.doc, self.db, name)
+            for name in ("Multisite.LFD", "Multisite.LFD.ReadTVEC")
+        )
+        if number == ion.szp or trial or loaded:
+            return None
+        return (
+            f"needs {ion.sz} (SZ size) or {ion.szp} (SZP size) support functions, not {number}, "
+            + "unless Multisite.LFD.ReadTVEC or Basis.LoadCoeffs is T"
+        )
 
     def check_trial_vectors(self) -> None:
         block = self.doc.find_block("LFDTrialVector")
@@ -586,7 +695,7 @@ class InputChecker:
                     f"Expected species {species}, sf {sf} here: {self.trial_layout(species, sf)}",
                     "trial-vector",
                 )
-                return  # the lines after this would all be wrong too
+                return  # the lines after this would all be wrong too otherwise
             sf += 1
             if number and sf > number:
                 species, sf = species + 1, 1
@@ -600,7 +709,7 @@ class InputChecker:
             )
 
     def trial_layout(self, species: int, sf: int) -> str:
-        """Why a line for this species and support function comes next."""
+        """Analyse order of support functions in LFDTrialVector"""
         before = species - 1 if sf == 1 and species > 1 else species
         number = self.supports(before)
         if number is None:
@@ -608,6 +717,81 @@ class InputChecker:
         return (
             f"species {before} has {count(number, 'support function')}, listed in order"
         )
+
+    def loading(self, name: str) -> Entry | None:
+        """The setting that turns on General.LoadDM or Basis.LoadCoeffs, if any.
+
+        Both default to T in a run with AtomMove.RestartRun.
+        """
+        name = name if self.doc.find(name) else "AtomMove.RestartRun"
+        return self.doc.find(name) if boolean(self.doc, self.db, name) else None
+
+    def check_saved_matrices(self) -> None:
+        """Matrices from an earlier run: one file for each of its processes."""
+        basis = self.doc.find("Basis.BasisSet")
+        blips = basis is not None and basis.value.lower() == "blips"
+        multisite = boolean(self.doc, self.db, "Basis.MultisiteSF") and not blips
+        density = self.loading("General.LoadDM")
+        supports = self.loading("Basis.LoadCoeffs") if multisite else None
+        if density and multisite and not supports:
+            self.saved_problem(
+                density,
+                "loading the density matrix needs Basis.LoadCoeffs T too, because Basis.MultisiteSF is T",
+                "multisite",
+            )
+        first = density or supports
+        index = integer(self.doc, self.db, "IO.MatrixFile.FileIndex")
+        if first is None or index is None or self.folder is None:
+            return
+        name = f"InfoGlobal.i{index:02}"
+        total = processes(self.folder / name, word=1)
+        if not (self.folder / name).is_file():
+            self.saved_problem(first, f"{name} not found in {self.folder}")
+        elif total is None:
+            self.saved_problem(
+                first, f"{name} should have the number of processes on line 2"
+            )
+        if density:
+            method = self.doc.find("DM.SolutionMethod")
+            ordern = method is not None and method.value[:6].lower() == "ordern"
+            stub = "Lmatrix2" if ordern else "Kmatrix2"
+            self.check_matrix_files(density, f"{stub}.i{index:02}", name, total)
+        if supports:
+            self.check_matrix_files(
+                supports, f"SFcoeffmatrix2.i{index:02}", name, total
+            )
+
+    def saved_problem(
+        self, entry: Entry, message: str, code: str = "restart-file"
+    ) -> None:
+        self.add(
+            entry.line,
+            entry.name.start,
+            entry.values[-1].end if entry.values else entry.name.end,
+            ERROR,
+            f"{entry.name.text}: {message}",
+            code,
+        )
+
+    def check_matrix_files(
+        self, entry: Entry, stub: str, info: str, total: int | None
+    ) -> None:
+        if self.folder is None:
+            return
+        name = f"{stub}.pNNNNNN"
+        numbers = numbered(self.folder, name)
+        if not numbers:
+            self.saved_problem(entry, f"no {name} files found in {self.folder}")
+        elif total:
+            start = 0 if boolean(self.doc, self.db, "IO.MatrixFile.RankFromZero") else 1
+            missing = total - sum(start <= n < start + total for n in numbers)
+            if missing:
+                gap = next(n for n in itertools.count(start) if n not in numbers)
+                self.saved_problem(
+                    entry,
+                    f"{info} is for {runs(total)}, but {count(missing, 'file')} missing "
+                    + f"from {name}, starting with number {gap}",
+                )
 
     def check_groups(self) -> None:
         parent = self.doc.find_block("cDFT.AtomGroups")

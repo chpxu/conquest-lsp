@@ -58,7 +58,7 @@ class Case(unittest.TestCase):
             lambda p: COORDS,
             Loaded(self.ions if ions is None else ions),
         ).run()
-        return [d for d in found if d.code != "ion-file"]
+        return [d for d in found if d.code not in ("ion-file", "restart-file")]
 
     def supports(self, number, settings="", **kwargs):
         text = f"%block Si\nAtom.NumberOfSupports {number}\n%endblock\n"
@@ -97,7 +97,7 @@ class Supports(Case):
         settings = "Multisite.nonminimal T\n"
         self.assertFound(self.supports(6, settings + "Basis.LoadCoeffs T"))
         self.assertFound(self.supports(6, settings + "AtomMove.RestartRun T"))
-        off = "AtomMove.RestartRun T\nBasis.LoadCoeffs F"
+        off = "AtomMove.RestartRun T\nBasis.LoadCoeffs F\nGeneral.LoadDM F"
         self.assertFound(self.supports(6, settings + off), "not 6")
         # Trial vectors: the only complaint is that their block is missing
         found = self.supports(6, settings + "Multisite.LFD.ReadTVEC T")
