@@ -488,27 +488,29 @@ class InputChecker:
                     "coordinates",
                 )
             return
+        if boolean(self.doc, self.db, "AtomMove.RestartRun"):
+            self.check_coordinate_file(
+                entry,
+                WARNING,
+                "(this restart reads positions from md.position instead)",
+            )
+        else:
+            self.check_coordinate_file(entry)
+
+    def check_coordinate_file(
+        self, entry: Entry, missing: int = ERROR, note: str = ""
+    ) -> None:
         if not entry.values or self.folder is None:
             return
         at = (entry.line, entry.values[0].start, entry.values[-1].end)
-        restart = boolean(self.doc, self.db, "AtomMove.RestartRun")
         text = self.read(self.folder / entry.value)
         if text is None:
-            if restart:
-                self.add(
-                    *at,
-                    WARNING,
-                    f"Coordinate file '{entry.value}' not found "
-                    + "(this restart reads positions from md.position instead)",
-                    "coordinates",
-                )
-            else:
-                self.add(
-                    *at,
-                    ERROR,
-                    f"Coordinate file '{entry.value}' not found in {self.folder}",
-                    "coordinates",
-                )
+            self.add(
+                *at,
+                missing,
+                f"Coordinate file '{entry.value}' not found {note or f'in {self.folder}'}",
+                "coordinates",
+            )
             return
         if boolean(self.doc, self.db, "IO.PdbIn"):
             return
