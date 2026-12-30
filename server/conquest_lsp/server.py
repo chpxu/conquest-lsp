@@ -12,7 +12,7 @@ from typing import Any, BinaryIO
 from . import __version__
 from .char import from_utf16, to_utf16, uri_to_path
 from .check_coords import CoordContext, check_coords
-from .check_input import InputChecker, coord_context, coord_path
+from .check_input import coord_context, coord_path
 from .check_ion_input import (
     IonInputChecker,
     IonTagDatabase,
@@ -20,8 +20,9 @@ from .check_ion_input import (
     is_ion_input,
     parse_ion_input,
 )
-from .diagnostics import Diagnostic
+from .check_process import ProcessChecker
 from .features import complete_input, describe, detail, hover_coords, hover_input
+from .globals import Diagnostic
 from .parser import InputFile, parse_input, split_lines
 from .tags import TagDatabase
 
@@ -106,7 +107,7 @@ class Workspace:
                 self.read,
             ).run()
         elif self.is_input(uri):
-            found = InputChecker(
+            found = ProcessChecker(
                 parse_input(text), self.db, path.parent if path else None, self.read
             ).run()
         else:
