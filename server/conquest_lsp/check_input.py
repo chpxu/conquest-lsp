@@ -7,6 +7,7 @@ from .check_coords import CoordContext, check_coords
 from .diagnostics import check_columns, count, value_problem
 from .globals import ERROR, MAX_LINE, WARNING, Diagnostic
 from .parser import Block, Entry, InputFile, Token, to_boolean, to_integer
+from .read_ion import Ion, IonCache
 from .tags import Tag, TagDatabase
 
 GROUP_COLUMNS = [{"name": "atom", "type": "integer", "doc": "atom number"}]
@@ -16,6 +17,7 @@ SPECIES_BLOCK, TABLE_BLOCK, GROUP_BLOCK, UNKNOWN_BLOCK = (
     "group",
     "unknown",
 )
+MAX_SUPPORTS, MAX_PAOS = 25, 100  # with trial vectors, for each species
 
 
 def block_kind(doc: InputFile, block: Block, db: TagDatabase) -> str:
@@ -71,11 +73,14 @@ class InputChecker:
         db: TagDatabase,
         folder: Path | None,
         read: Callable[[Path], str | None],
+        ions: IonCache | None = None,
     ):
         self.doc: InputFile = doc
         self.db: TagDatabase = db
         self.folder: Path | None = folder
         self.read: Callable[[Path], str | None] = read
+        self.ion_cache: IonCache = ions or IonCache()
+        self.ions: dict[int, Ion] = {}
         self.found: list[Diagnostic] = []
 
     def add(
@@ -109,6 +114,7 @@ class InputChecker:
         self.check_blocks()
         self.check_block_needs()
         self.check_species()
+        self.check_trial_vectors()
         self.check_groups()
         self.check_coordinates()
         return self.found
@@ -413,6 +419,7 @@ class InputChecker:
                         "columns",
                     )
                 self.check_ion_file(line, row, files)
+            self.load_ions(block, total, files)
         block = self.doc.find_block("DFTplusU")
         for line, row in block.rows if block else []:
             index = to_integer(row[0].text)
@@ -436,6 +443,22 @@ class InputChecker:
                 "ion-file",
             )
 
+    def load_ions(self, block: Block, total: int | None, files: bool) -> None:
+        """Read the ion files, once ChemicalSpeciesLabel is complete and correct."""
+        names: dict[int, str] = {}
+        for _, row in block.rows[:total]:
+            number = to_integer(row[0].text)
+            if number is not None and len(row) > (3 if files else 2):
+                names[number] = row[3].text if files else f"{row[2].text}.ion"
+        if (
+            self.folder
+            and total
+            and block.end is not None
+            and set(names) == set(range(1, len(names) + 1))
+            and len(names) == total
+        ):
+            self.ions = self.ion_cache.load(self.folder, names)
+
     def species_range(self, line: int, token, index: int, total: int | None) -> None:
         if total is not None and not 1 <= index <= total:
             self.add(
@@ -446,6 +469,145 @@ class InputChecker:
                 f"Species {index} is out of range: General.NumberOfSpecies is {total}",
                 "species",
             )
+
+    def supports_entry(self, species: int) -> Entry | None:
+        """Atom.NumberOfSupports for a species, if it is set."""
+        labels = self.doc.find_block("ChemicalSpeciesLabel")
+        for _, row in labels.rows if labels else []:
+            if len(row) > 2 and to_integer(row[0].text) == species:
+                block = self.doc.find_block(row[2].text)
+                for entry in block.entries if block else []:
+                    if entry.name.text.lower() == "atom.numberofsupports":
+                        return entry if entry.values else None
+        return None
+
+    def supports(self, species: int) -> int | None:
+        """The number of support functions, which defaults to the number of PAOs."""
+        entry = self.supports_entry(species)
+        number = to_integer(entry.values[0].text) if entry else 0
+        if number == 0 and species in self.ions:
+            return self.ions[species].npao
+        return number if number and number > 0 else None
+
+    def check_trial_vectors(self) -> None:
+        block = self.doc.find_block("LFDTrialVector")
+        if block is None or block.label is None or block.end is None:
+            return
+        at = (block.line, block.label.start, block.label.end)
+        needs = ["Basis.MultisiteSF", "Multisite.LFD", "Multisite.LFD.ReadTVEC"]
+        off = [name for name in needs if not boolean(self.doc, self.db, name)]
+        if off:
+            self.add(
+                *at,
+                WARNING,
+                f"LFDTrialVector is not read unless {' and '.join(off)} {'is' if len(off) == 1 else 'are'} T",
+                "unused-block",
+            )
+            return
+        self.check_trial_order(block, at)
+        paos: dict[int, tuple[int, int]] = {}
+        for line, row in block.rows:
+            species = to_integer(row[0].text)
+            npao = to_integer(row[2].text) if len(row) > 2 else None
+            if species is None or npao is None:
+                continue  # reported by check_columns
+            first, first_line = paos.setdefault(species, (npao, line))
+            ion = self.ions.get(species)
+            problem = None
+            if npao < 1:
+                problem = "npao must be at least 1"
+            elif ion and npao != ion.npao:
+                problem = f"npao should be {ion.npao}, the number of PAOs in the ion file of species {species}"
+            elif ion is None and npao != first:
+                problem = f"npao is {npao}, but {first} for the same species on line {first_line + 1}"
+            elif npao > MAX_PAOS and line == first_line:
+                problem = f"CONQUEST allows at most {MAX_PAOS} PAOs for trial vectors"
+            if problem:
+                self.add(line, row[2].start, row[2].end, ERROR, problem, "trial-vector")
+            wanted, have = ion.npao if ion else npao, len(row) - 3
+            if 0 < have < wanted:
+                self.add(
+                    line,
+                    row[3].start,
+                    row[-1].end,
+                    ERROR,
+                    f"Expected {count(wanted, 'coefficient')}, one per PAO, but found {have}",
+                    "trial-vector",
+                )
+            elif have > wanted > 0:
+                self.add(
+                    line,
+                    row[3 + wanted].start,
+                    row[-1].end,
+                    WARNING,
+                    f"Expected {count(wanted, 'coefficient')}, one per PAO, but found {have}: the rest are ignored",
+                    "trial-vector",
+                )
+
+    def check_trial_order(self, block: Block, at: tuple[int, int, int]) -> None:
+        """There is a line for each support function of species 1, then 2, and so on."""
+        total = integer(self.doc, self.db, "General.NumberOfSpecies")
+        if total is None or total < 1:
+            return
+        species, sf = 1, 1
+        number = self.supports(species)
+        for line, row in block.rows:
+            whole = (line, row[0].start, row[-1].end)
+            if species > total:
+                self.add(
+                    *whole,
+                    WARNING,
+                    "LFDTrialVector: lines after the last support function are ignored",
+                    "rows",
+                )
+                return
+            if sf == 1 and number and number > MAX_SUPPORTS:
+                entry = self.supports_entry(species)
+                self.add(
+                    *(
+                        (entry.line, entry.values[0].start, entry.values[-1].end)
+                        if entry
+                        else at
+                    ),
+                    ERROR,
+                    f"Species {species} has {number} support functions, but CONQUEST allows at most {MAX_SUPPORTS} for trial vectors",
+                    "trial-vector",
+                )
+            given = [to_integer(token.text) for token in row[:2]]
+            if number is None and sf > 1 and given == [species + 1, 1]:
+                species, sf = species + 1, 1  # the end of a species of unknown size
+                number = self.supports(species)
+            if len(given) == 2 and None not in given and given != [species, sf]:
+                self.add(
+                    line,
+                    row[0].start,
+                    row[1].end,
+                    ERROR,
+                    f"Expected species {species}, sf {sf} here: {self.trial_layout(species, sf)}",
+                    "trial-vector",
+                )
+                return  # the lines after this would all be wrong too
+            sf += 1
+            if number and sf > number:
+                species, sf = species + 1, 1
+                number = self.supports(species) if species <= total else None
+        if species < total or (species == total and (sf == 1 or number)):
+            self.add(
+                *at,
+                ERROR,
+                f"LFDTrialVector ends too soon: the next line should be for species {species}, sf {sf}",
+                "rows",
+            )
+
+    def trial_layout(self, species: int, sf: int) -> str:
+        """Why a line for this species and support function comes next."""
+        before = species - 1 if sf == 1 and species > 1 else species
+        number = self.supports(before)
+        if number is None:
+            return "each species needs its support functions in order"
+        return (
+            f"species {before} has {count(number, 'support function')}, listed in order"
+        )
 
     def check_groups(self) -> None:
         parent = self.doc.find_block("cDFT.AtomGroups")

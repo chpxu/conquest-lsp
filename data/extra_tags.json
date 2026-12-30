@@ -230,7 +230,13 @@
         }
       ],
       "required": true,
-      "used_when": [{ "Multisite.LFD.ReadTVEC": "T" }]
+      "used_when": [
+        {
+          "Multisite.LFD.ReadTVEC": "T",
+          "Multisite.LFD": "T",
+          "Basis.MultisiteSF": "T"
+        }
+      ]
     },
     "WaveFunctionsProcess": {
       "doc": "Band numbers for the post-processing utility, `Process.noWF` of them.",

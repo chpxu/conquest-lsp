@@ -24,6 +24,7 @@ from .check_process import ProcessChecker
 from .features import complete_input, describe, detail, hover_coords, hover_input
 from .globals import Diagnostic
 from .parser import InputFile, parse_input, split_lines
+from .read_ion import IonCache
 from .tags import TagDatabase
 
 METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR = -32601, -32602, -32603
@@ -42,6 +43,7 @@ class Workspace:
         self.db: TagDatabase = db
         self.ion_db: IonTagDatabase = IonTagDatabase()
         self.open: dict[str, tuple[str, str]] = {}
+        self.ions: dict[str, IonCache] = {}
 
     def read(self, path: Path) -> str | None:
         path = Path(os.path.abspath(path))
@@ -108,7 +110,11 @@ class Workspace:
             ).run()
         elif self.is_input(uri):
             found = ProcessChecker(
-                parse_input(text), self.db, path.parent if path else None, self.read
+                parse_input(text),
+                self.db,
+                path.parent if path else None,
+                self.read,
+                self.ions.setdefault(uri, IonCache()),
             ).run()
         else:
             found = check_coords(text, self.context(path))
@@ -257,6 +263,7 @@ class Server:
     def did_close(self, params: dict) -> None:
         uri = params["textDocument"]["uri"]
         self.workspace.open.pop(uri, None)
+        self.workspace.ions.pop(uri, None)
         self.send(
             {
                 "method": "textDocument/publishDiagnostics",
