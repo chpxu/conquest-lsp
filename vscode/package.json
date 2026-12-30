@@ -2,7 +2,7 @@
   "name": "conquest-lsp",
   "displayName": "CONQUEST",
   "description": "Highlighting, completion and checks for CONQUEST input files",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "chpxu",
   "license": "MIT",
   "repository": {
