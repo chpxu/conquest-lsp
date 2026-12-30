@@ -232,7 +232,9 @@ class TrialVectors(Temporary):
         self.assertEqual(self.found(GOOD[:4], base), [(0, ERROR)])
         self.assertEqual(self.found(GOOD[1:], base), [(1, ERROR)])
         # The default is the number of PAOs, which the ion file gives
-        self.assertEqual(self.found(GOOD, base, ions=True), [(5, ERROR)])
+        found = check(with_rows(GOOD, base), self.folder)
+        self.assertEqual([d.code for d in found], ["multisite", "trial-vector"])
+        self.assertIn("species 1 has 8 support functions", found[1].message)
 
     def test_limits(self):
         base = BASE.replace("Atom.NumberOfSupports 4", "Atom.NumberOfSupports 26")
